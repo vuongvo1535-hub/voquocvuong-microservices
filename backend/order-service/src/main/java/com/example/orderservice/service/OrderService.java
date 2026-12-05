@@ -5,6 +5,7 @@ import com.example.orderservice.dto.*;
 import com.example.orderservice.entity.Order;
 import com.example.orderservice.entity.OrderItem;
 import com.example.orderservice.exception.ResourceNotFoundException;
+import com.example.orderservice.messaging.OrderEventProducer;
 import com.example.orderservice.repository.OrderRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,10 +18,12 @@ public class OrderService {
 
     private final OrderRepository repository;
     private final ProductClient productClient;
+    private final OrderEventProducer orderEventProducer;
 
-    public OrderService(OrderRepository repository, ProductClient productClient) {
+    public OrderService(OrderRepository repository, ProductClient productClient, OrderEventProducer orderEventProducer) {
         this.repository = repository;
         this.productClient = productClient;
+        this.orderEventProducer = orderEventProducer;
     }
 
     private OrderResponse toResponse(Order order) {
@@ -94,6 +97,10 @@ public class OrderService {
 
         order.setTotalAmount(totalAmount);
         Order saved = repository.save(order);
+
+        // Gửi sự kiện bất đồng bộ sang Product Service qua RabbitMQ để trừ tồn kho
+        orderEventProducer.sendOrderCreatedEvent(new OrderCreatedEvent(saved.getId(), request.items()));
+
         return toResponse(saved);
     }
 
