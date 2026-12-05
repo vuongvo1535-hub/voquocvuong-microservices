@@ -1,0 +1,154 @@
+import { useEffect, useState } from "react";
+import { productService } from "../../services/productService";
+import { categoryService } from "../../services/categoryService";
+
+export default function AdminProductsPage() {
+  const [products, setProducts] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [form, setForm] = useState({ name: "", price: "", quantity: "", description: "", categoryId: "" });
+  const [editingId, setEditingId] = useState(null);
+  const [errorMsg, setErrorMsg] = useState("");
+
+  useEffect(() => {
+    load();
+  }, []);
+
+  async function load() {
+    const [prods, cats] = await Promise.all([productService.getAll(), categoryService.getAll()]);
+    setProducts(prods);
+    setCategories(cats);
+  }
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    setErrorMsg("");
+    const payload = {
+      name: form.name,
+      price: form.price === "" ? null : Number(form.price),
+      quantity: form.quantity === "" ? null : Number(form.quantity),
+      description: form.description,
+      categoryId: form.categoryId ? Number(form.categoryId) : null,
+    };
+
+    try {
+      if (editingId) {
+        await productService.update(editingId, payload);
+        setEditingId(null);
+      } else {
+        await productService.create(payload);
+      }
+      setForm({ name: "", price: "", quantity: "", description: "", categoryId: "" });
+      load();
+    } catch (err) {
+      const data = err.response?.data;
+      if (data?.errors) {
+        setErrorMsg(Object.values(data.errors).join(" | "));
+      } else {
+        setErrorMsg(data?.message || "Có lỗi xảy ra!");
+      }
+    }
+  }
+
+  function handleEdit(p) {
+    setEditingId(p.id);
+    setForm({
+      name: p.name,
+      price: p.price,
+      quantity: p.quantity,
+      description: p.description || "",
+      categoryId: p.categoryId || "",
+    });
+    setErrorMsg("");
+  }
+
+  async function handleDelete(id) {
+    if (!confirm(`Xóa sản phẩm #${id}?`)) return;
+    await productService.delete(id);
+    load();
+  }
+
+  return (
+    <div className="card">
+      <h2>📦 Quản lý Sản phẩm (Product Service)</h2>
+      {errorMsg && <div className="error-banner">{errorMsg}</div>}
+      <form onSubmit={handleSubmit} className="admin-form">
+        <input
+          type="text"
+          placeholder="Tên sản phẩm *"
+          value={form.name}
+          onChange={(e) => setForm({ ...form, name: e.target.value })}
+        />
+        <input
+          type="number"
+          placeholder="Giá bán *"
+          value={form.price}
+          onChange={(e) => setForm({ ...form, price: e.target.value })}
+        />
+        <input
+          type="number"
+          placeholder="Số lượng *"
+          value={form.quantity}
+          onChange={(e) => setForm({ ...form, quantity: e.target.value })}
+        />
+        <select
+          value={form.categoryId}
+          onChange={(e) => setForm({ ...form, categoryId: e.target.value })}
+        >
+          <option value="">-- Chọn danh mục --</option>
+          {categories.map((c) => (
+            <option key={c.id} value={c.id}>{c.name}</option>
+          ))}
+        </select>
+        <input
+          type="text"
+          placeholder="Mô tả"
+          value={form.description}
+          onChange={(e) => setForm({ ...form, description: e.target.value })}
+        />
+        <button type="submit" className="btn-primary">
+          {editingId ? "Cập nhật" : "+ Thêm sản phẩm"}
+        </button>
+        {editingId && (
+          <button
+            type="button"
+            className="btn-gray"
+            onClick={() => {
+              setEditingId(null);
+              setForm({ name: "", price: "", quantity: "", description: "", categoryId: "" });
+            }}
+          >
+            Hủy
+          </button>
+        )}
+      </form>
+
+      <table className="admin-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Tên sản phẩm</th>
+            <th>Danh mục</th>
+            <th>Giá bán</th>
+            <th>Tồn kho</th>
+            <th>Thao tác</th>
+          </tr>
+        </thead>
+        <tbody>
+          {products.map((p) => (
+            <tr key={p.id}>
+              <td>#{p.id}</td>
+              <td><b>{p.name}</b></td>
+              <td>{p.categoryName || "-"}</td>
+              <td className="product-price">{Number(p.price).toLocaleString("vi-VN")} đ</td>
+              <td>{p.quantity}</td>
+              <td>
+                <button className="btn-sm btn-gray" onClick={() => handleEdit(p)}>Sửa</button>{" "}
+                <button className="btn-sm btn-danger" onClick={() => handleDelete(p.id)}>Xóa</button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}

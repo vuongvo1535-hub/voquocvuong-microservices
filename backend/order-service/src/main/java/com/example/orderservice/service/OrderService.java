@@ -1,72 +1,115 @@
 package com.example.orderservice.service;
 
+import com.example.orderservice.client.ProductClient;
+import com.example.orderservice.dto.*;
 import com.example.orderservice.entity.Order;
 import com.example.orderservice.entity.OrderItem;
+import com.example.orderservice.exception.ResourceNotFoundException;
 import com.example.orderservice.repository.OrderRepository;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.HttpClientErrorException;
-import org.springframework.web.client.RestClient;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class OrderService {
 
-    private final OrderRepository orderRepository;
-    private final RestClient restClient;
+    private final OrderRepository repository;
+    private final ProductClient productClient;
 
-    public OrderService(OrderRepository orderRepository, RestClient.Builder restClientBuilder) {
-        this.orderRepository = orderRepository;
-        this.restClient = restClientBuilder
-                .baseUrl("http://localhost:8081")
-                .build();
+    public OrderService(OrderRepository repository, ProductClient productClient) {
+        this.repository = repository;
+        this.productClient = productClient;
     }
 
-    public List<Order> getAll() {
-        return orderRepository.findAll();
+    private OrderResponse toResponse(Order order) {
+        List<OrderItemResponse> itemResponses = order.getItems().stream()
+                .map(i -> new OrderItemResponse(
+                        i.getId(),
+                        i.getProductId(),
+                        i.getProductName(),
+                        i.getPrice(),
+                        i.getQuantity()
+                ))
+                .toList();
+
+        return new OrderResponse(
+                order.getId(),
+                order.getCustomerName(),
+                order.getCustomerEmail(),
+                order.getTotalAmount(),
+                order.getStatus(),
+                order.getOrderDate(),
+                itemResponses
+        );
     }
 
-    public Optional<Order> getById(Long id) {
-        return orderRepository.findById(id);
+    public List<OrderResponse> getAll() {
+        return repository.findAll().stream()
+                .map(this::toResponse)
+                .toList();
     }
 
-    public Order create(Order order) {
-        if (order.getItems() != null) {
-            for (OrderItem item : order.getItems()) {
-                item.setOrder(order);
+    public OrderResponse getById(Long id) {
+        Order order = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đơn hàng: " + id));
+        return toResponse(order);
+    }
+
+    public ProductResponse getProduct(Long productId) {
+        return productClient.getById(productId);
+    }
+
+    @Transactional
+    public OrderResponse createOrder(OrderRequest request) {
+        Order order = new Order();
+        String name = (request.customerName() != null && !request.customerName().isBlank())
+                ? request.customerName().trim()
+                : "Khách lẻ VngCite";
+        order.setCustomerName(name);
+        order.setCustomerEmail(request.customerEmail());
+        order.setStatus("PENDING");
+
+        BigDecimal totalAmount = BigDecimal.ZERO;
+
+        for (OrderItemRequest itemReq : request.items()) {
+            // Gọi Product Service lấy thông tin & đơn giá chuẩn
+            ProductResponse product = productClient.getById(itemReq.productId());
+            if (product == null || product.price() == null) {
+                throw new ResourceNotFoundException("Không tìm thấy sản phẩm: " + itemReq.productId());
             }
+
+            BigDecimal amount = product.price().multiply(BigDecimal.valueOf(itemReq.quantity()));
+            totalAmount = totalAmount.add(amount);
+
+            OrderItem orderItem = new OrderItem(
+                    product.id(),
+                    product.name(),
+                    product.price(),
+                    itemReq.quantity()
+            );
+            order.addItem(orderItem);
         }
-        return orderRepository.save(order);
+
+        order.setTotalAmount(totalAmount);
+        Order saved = repository.save(order);
+        return toResponse(saved);
     }
 
-    public Optional<Order> update(Long id, Order orderDetails) {
-        return orderRepository.findById(id).map(existing -> {
-            existing.setCustomerName(orderDetails.getCustomerName());
-            existing.setCustomerEmail(orderDetails.getCustomerEmail());
-            existing.setTotalAmount(orderDetails.getTotalAmount());
-            existing.setStatus(orderDetails.getStatus());
-            return orderRepository.save(existing);
-        });
+    public OrderResponse updateStatus(Long id, String status) {
+        Order existing = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đơn hàng: " + id));
+        if (status != null && !status.isBlank()) {
+            existing.setStatus(status);
+        }
+        return toResponse(repository.save(existing));
     }
 
-    public boolean delete(Long id) {
-        if (orderRepository.existsById(id)) {
-            orderRepository.deleteById(id);
-            return true;
+    public void delete(Long id) {
+        if (!repository.existsById(id)) {
+            throw new ResourceNotFoundException("Không tìm thấy đơn hàng: " + id);
         }
-        return false;
-    }
-
-    public Optional<String> getProductFromProductService(Long productId) {
-        try {
-            String productJson = restClient.get()
-                    .uri("/api/products/{id}", productId)
-                    .retrieve()
-                    .body(String.class);
-            return Optional.ofNullable(productJson);
-        } catch (HttpClientErrorException.NotFound e) {
-            return Optional.empty();
-        }
+        repository.deleteById(id);
     }
 }
