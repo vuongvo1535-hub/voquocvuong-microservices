@@ -3,6 +3,7 @@ import { orderService } from "../../services/orderService";
 
 export default function AdminOrdersPage() {
   const [orders, setOrders] = useState([]);
+  const [statusFilter, setStatusFilter] = useState("ALL");
 
   useEffect(() => {
     load();
@@ -34,12 +35,26 @@ export default function AdminOrdersPage() {
     load();
   }
 
+  const filteredOrders =
+    statusFilter === "ALL" ? orders : orders.filter((o) => o.status === statusFilter);
+
   return (
     <div>
       <div className="page-header">
         <div>
           <h2>Quản lý Đơn hàng</h2>
-          <p className="page-subtitle">Order Service • {orders.length} đơn hàng</p>
+          <p className="page-subtitle">Order Service • Hiển thị {filteredOrders.length} / {orders.length} đơn hàng</p>
+        </div>
+        <div className="filter-bar">
+          {["ALL", "PENDING", "COMPLETED", "CANCELLED"].map((st) => (
+            <button
+              key={st}
+              className={statusFilter === st ? "filter-btn active" : "filter-btn"}
+              onClick={() => setStatusFilter(st)}
+            >
+              {st === "ALL" ? "Tất cả" : st}
+            </button>
+          ))}
         </div>
       </div>
 
@@ -57,7 +72,7 @@ export default function AdminOrdersPage() {
               </tr>
             </thead>
             <tbody>
-              {orders.map((o) => (
+              {filteredOrders.map((o) => (
                 <tr key={o.id}>
                   <td><strong>#{o.id}</strong></td>
                   <td>

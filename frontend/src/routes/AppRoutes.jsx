@@ -9,7 +9,11 @@ import OrderSuccessPage from "../pages/client/OrderSuccessPage";
 import DashboardPage from "../pages/admin/DashboardPage";
 import AdminCategoriesPage from "../pages/admin/AdminCategoriesPage";
 import AdminProductsPage from "../pages/admin/AdminProductsPage";
+import AdminInventoryPage from "../pages/admin/AdminInventoryPage";
 import AdminOrdersPage from "../pages/admin/AdminOrdersPage";
+import AdminCustomersPage from "../pages/admin/AdminCustomersPage";
+import AdminReportsPage from "../pages/admin/AdminReportsPage";
+import AdminSystemPage from "../pages/admin/AdminSystemPage";
 
 export default function AppRoutes({ cart, setCart }) {
   function handleAddToCart(product, qty) {
@@ -38,7 +42,11 @@ export default function AppRoutes({ cart, setCart }) {
         <Route index element={<DashboardPage />} />
         <Route path="categories" element={<AdminCategoriesPage />} />
         <Route path="products" element={<AdminProductsPage />} />
+        <Route path="inventory" element={<AdminInventoryPage />} />
         <Route path="orders" element={<AdminOrdersPage />} />
+        <Route path="customers" element={<AdminCustomersPage />} />
+        <Route path="reports" element={<AdminReportsPage />} />
+        <Route path="system" element={<AdminSystemPage />} />
       </Route>
     </Routes>
   );

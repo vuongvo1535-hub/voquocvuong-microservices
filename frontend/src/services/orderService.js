@@ -28,4 +28,8 @@ export const orderService = {
     const response = await orderApi.get(`/orders/product/${id}`);
     return response.data;
   },
+  sendDemoEmail: async (payload) => {
+    const response = await orderApi.post("/demo/order", payload);
+    return response.data;
+  },
 };

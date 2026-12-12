@@ -28,8 +28,20 @@ export default function AdminLayout() {
           <Link to="/admin/products" className={location.pathname === "/admin/products" ? "active" : ""}>
             <span>📦</span> Sản phẩm
           </Link>
+          <Link to="/admin/inventory" className={location.pathname === "/admin/inventory" ? "active" : ""}>
+            <span>🏭</span> Kho hàng
+          </Link>
           <Link to="/admin/orders" className={location.pathname === "/admin/orders" ? "active" : ""}>
             <span>🛒</span> Đơn hàng
+          </Link>
+          <Link to="/admin/customers" className={location.pathname === "/admin/customers" ? "active" : ""}>
+            <span>👥</span> Khách hàng
+          </Link>
+          <Link to="/admin/reports" className={location.pathname === "/admin/reports" ? "active" : ""}>
+            <span>📈</span> Báo cáo doanh thu
+          </Link>
+          <Link to="/admin/system" className={location.pathname === "/admin/system" ? "active" : ""}>
+            <span>⚙️</span> Hệ thống &amp; RabbitMQ
           </Link>
           <hr className="admin-divider" />
           <Link to="/">
