@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { categoryService } from "../../services/categoryService";
+import { trashService } from "../../services/trashService";
 
 export default function AdminCategoriesPage() {
   const [categories, setCategories] = useState([]);
@@ -47,10 +48,11 @@ export default function AdminCategoriesPage() {
     setErrorMsg("");
   }
 
-  async function handleDelete(id) {
-    if (!confirm(`Xóa danh mục #${id}?`)) return;
+  async function handleDelete(c) {
+    if (!confirm(`Chuyển danh mục "${c.name}" vào Thùng rác?`)) return;
     try {
-      await categoryService.delete(id);
+      await categoryService.delete(c.id);
+      trashService.add("category", c);
       load();
     } catch (err) {
       alert(err.response?.data?.message || "Không thể xóa danh mục!");
@@ -118,7 +120,7 @@ export default function AdminCategoriesPage() {
                   <td>
                     <div className="actions-cell">
                       <button className="btn btn-ghost btn-sm" onClick={() => handleEdit(c)}>Sửa</button>
-                      <button className="btn btn-danger btn-sm" onClick={() => handleDelete(c.id)}>Xóa</button>
+                      <button className="btn btn-danger btn-sm" onClick={() => handleDelete(c)}>Xóa</button>
                     </div>
                   </td>
                 </tr>

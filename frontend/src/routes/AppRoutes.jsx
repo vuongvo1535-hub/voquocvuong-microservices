@@ -14,6 +14,7 @@ import AdminOrdersPage from "../pages/admin/AdminOrdersPage";
 import AdminCustomersPage from "../pages/admin/AdminCustomersPage";
 import AdminReportsPage from "../pages/admin/AdminReportsPage";
 import AdminSystemPage from "../pages/admin/AdminSystemPage";
+import AdminTrashPage from "../pages/admin/AdminTrashPage";
 
 export default function AppRoutes({ cart, setCart }) {
   function handleAddToCart(product, qty) {
@@ -47,6 +48,7 @@ export default function AppRoutes({ cart, setCart }) {
         <Route path="customers" element={<AdminCustomersPage />} />
         <Route path="reports" element={<AdminReportsPage />} />
         <Route path="system" element={<AdminSystemPage />} />
+        <Route path="trash" element={<AdminTrashPage />} />
       </Route>
     </Routes>
   );

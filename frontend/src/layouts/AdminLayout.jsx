@@ -43,6 +43,9 @@ export default function AdminLayout() {
           <Link to="/admin/system" className={location.pathname === "/admin/system" ? "active" : ""}>
             <span>⚙️</span> Hệ thống &amp; RabbitMQ
           </Link>
+          <Link to="/admin/trash" className={location.pathname === "/admin/trash" ? "active" : ""}>
+            <span>🗑️</span> Thùng rác
+          </Link>
           <hr className="admin-divider" />
           <Link to="/">
             <span>←</span> Về trang Cửa hàng

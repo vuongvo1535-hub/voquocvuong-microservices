@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { productService } from "../../services/productService";
 import { categoryService } from "../../services/categoryService";
+import { trashService } from "../../services/trashService";
 
 export default function AdminProductsPage() {
   const [products, setProducts] = useState([]);
@@ -61,9 +62,10 @@ export default function AdminProductsPage() {
     setErrorMsg("");
   }
 
-  async function handleDelete(id) {
-    if (!confirm(`Xóa sản phẩm #${id}?`)) return;
-    await productService.delete(id);
+  async function handleDelete(p) {
+    if (!confirm(`Chuyển sản phẩm "${p.name}" vào Thùng rác?`)) return;
+    await productService.delete(p.id);
+    trashService.add("product", p);
     load();
   }
 
@@ -156,7 +158,7 @@ export default function AdminProductsPage() {
                   <td>
                     <div className="actions-cell">
                       <button className="btn btn-ghost btn-sm" onClick={() => handleEdit(p)}>Sửa</button>
-                      <button className="btn btn-danger btn-sm" onClick={() => handleDelete(p.id)}>Xóa</button>
+                      <button className="btn btn-danger btn-sm" onClick={() => handleDelete(p)}>Xóa</button>
                     </div>
                   </td>
                 </tr>

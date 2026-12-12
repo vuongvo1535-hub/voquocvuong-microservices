@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { orderService } from "../../services/orderService";
+import { trashService } from "../../services/trashService";
 
 export default function AdminOrdersPage() {
   const [orders, setOrders] = useState([]);
@@ -29,9 +30,10 @@ export default function AdminOrdersPage() {
     }
   }
 
-  async function handleDelete(id) {
-    if (!confirm(`Xóa đơn hàng #${id}?`)) return;
-    await orderService.delete(id);
+  async function handleDelete(o) {
+    if (!confirm(`Chuyển đơn hàng #${o.id} vào Thùng rác?`)) return;
+    await orderService.delete(o.id);
+    trashService.add("order", o);
     load();
   }
 
@@ -109,7 +111,7 @@ export default function AdminOrdersPage() {
                       {o.status !== "COMPLETED" && (
                         <button
                           className="btn btn-danger btn-sm"
-                          onClick={() => handleDelete(o.id)}
+                          onClick={() => handleDelete(o)}
                         >
                           Xóa
                         </button>
