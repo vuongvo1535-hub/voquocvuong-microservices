@@ -1,9 +1,51 @@
+import { useState } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
 import { getCurrentUser } from "../services/authService";
+
+const MENU_GROUPS = [
+  {
+    key: "catalog",
+    label: "Quản lý Hàng hóa",
+    icon: "📦",
+    items: [
+      { to: "/admin/categories", icon: "🗂️", label: "Danh mục" },
+      { to: "/admin/products", icon: "🏷️", label: "Sản phẩm" },
+      { to: "/admin/inventory", icon: "🏭", label: "Kho hàng" },
+    ],
+  },
+  {
+    key: "sales",
+    label: "Kinh doanh & Bán hàng",
+    icon: "🛒",
+    items: [
+      { to: "/admin/orders", icon: "🧾", label: "Đơn hàng" },
+      { to: "/admin/customers", icon: "👥", label: "Khách hàng" },
+      { to: "/admin/reports", icon: "📈", label: "Báo cáo doanh thu" },
+    ],
+  },
+  {
+    key: "system",
+    label: "Hệ thống & Tiện ích",
+    icon: "⚙️",
+    items: [
+      { to: "/admin/system", icon: "🐇", label: "Microservices & RabbitMQ" },
+      { to: "/admin/trash", icon: "🗑️", label: "Thùng rác" },
+    ],
+  },
+];
 
 export default function AdminLayout() {
   const location = useLocation();
   const currentUser = getCurrentUser();
+  const [openGroups, setOpenGroups] = useState({
+    catalog: true,
+    sales: true,
+    system: true,
+  });
+
+  function toggleGroup(key) {
+    setOpenGroups((prev) => ({ ...prev, [key]: !prev[key] }));
+  }
 
   return (
     <div className="admin-wrapper">
@@ -22,30 +64,42 @@ export default function AdminLayout() {
           <Link to="/admin" className={location.pathname === "/admin" ? "active" : ""}>
             <span>📊</span> Tổng quan
           </Link>
-          <Link to="/admin/categories" className={location.pathname === "/admin/categories" ? "active" : ""}>
-            <span>🗂️</span> Danh mục
-          </Link>
-          <Link to="/admin/products" className={location.pathname === "/admin/products" ? "active" : ""}>
-            <span>📦</span> Sản phẩm
-          </Link>
-          <Link to="/admin/inventory" className={location.pathname === "/admin/inventory" ? "active" : ""}>
-            <span>🏭</span> Kho hàng
-          </Link>
-          <Link to="/admin/orders" className={location.pathname === "/admin/orders" ? "active" : ""}>
-            <span>🛒</span> Đơn hàng
-          </Link>
-          <Link to="/admin/customers" className={location.pathname === "/admin/customers" ? "active" : ""}>
-            <span>👥</span> Khách hàng
-          </Link>
-          <Link to="/admin/reports" className={location.pathname === "/admin/reports" ? "active" : ""}>
-            <span>📈</span> Báo cáo doanh thu
-          </Link>
-          <Link to="/admin/system" className={location.pathname === "/admin/system" ? "active" : ""}>
-            <span>⚙️</span> Hệ thống &amp; RabbitMQ
-          </Link>
-          <Link to="/admin/trash" className={location.pathname === "/admin/trash" ? "active" : ""}>
-            <span>🗑️</span> Thùng rác
-          </Link>
+
+          <div className="nav-groups">
+            {MENU_GROUPS.map((group) => {
+              const isOpen = openGroups[group.key];
+              const hasActiveChild = group.items.some((item) => location.pathname === item.to);
+              return (
+                <div key={group.key} className="nav-group">
+                  <button
+                    type="button"
+                    className={`nav-group-toggle ${hasActiveChild ? "has-active" : ""}`}
+                    onClick={() => toggleGroup(group.key)}
+                  >
+                    <span className="nav-group-title">
+                      <span>{group.icon}</span>
+                      <span>{group.label}</span>
+                    </span>
+                    <span className="nav-chevron">{isOpen ? "▾" : "▸"}</span>
+                  </button>
+                  {isOpen && (
+                    <div className="nav-group-children">
+                      {group.items.map((item) => (
+                        <Link
+                          key={item.to}
+                          to={item.to}
+                          className={location.pathname === item.to ? "active" : ""}
+                        >
+                          <span>{item.icon}</span> {item.label}
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
           <hr className="admin-divider" />
           <Link to="/">
             <span>←</span> Về trang Cửa hàng
