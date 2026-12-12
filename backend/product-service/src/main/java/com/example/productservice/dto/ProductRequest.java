@@ -19,5 +19,6 @@ public record ProductRequest(
     @Size(max = 255, message = "Mô tả tối đa 255 ký tự")
     String description,
 
-    Long categoryId
+    Long categoryId,
+    Long brandId
 ) {}

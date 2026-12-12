@@ -9,5 +9,7 @@ public record ProductResponse(
     Integer quantity,
     String description,
     Long categoryId,
-    String categoryName
+    String categoryName,
+    Long brandId,
+    String brandName
 ) {}

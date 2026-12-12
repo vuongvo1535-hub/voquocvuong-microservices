@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { trashService } from "../../services/trashService";
 import { categoryService } from "../../services/categoryService";
+import { brandService } from "../../services/brandService";
 import { productService } from "../../services/productService";
 import { orderService } from "../../services/orderService";
 
 const TYPE_LABELS = {
   product: "Sản phẩm",
   category: "Danh mục",
+  brand: "Thương hiệu",
   order: "Đơn hàng",
 };
 
@@ -25,6 +27,8 @@ export default function AdminTrashPage() {
       const d = entry.data;
       if (entry.type === "category") {
         await categoryService.create({ name: d.name, description: d.description || "" });
+      } else if (entry.type === "brand") {
+        await brandService.create({ name: d.name, description: d.description || "" });
       } else if (entry.type === "product") {
         await productService.create({
           name: d.name,
@@ -32,6 +36,7 @@ export default function AdminTrashPage() {
           quantity: Number(d.quantity ?? 0),
           description: d.description || "",
           categoryId: d.categoryId || null,
+          brandId: d.brandId || null,
         });
       } else if (entry.type === "order") {
         const orderItems = (d.items || []).map((i) => ({
@@ -77,7 +82,7 @@ export default function AdminTrashPage() {
     if (entry.type === "product") {
       return `${d.name} — ${Number(d.price).toLocaleString("vi-VN")} đ (Tồn: ${d.quantity ?? 0})`;
     }
-    if (entry.type === "category") {
+    if (entry.type === "category" || entry.type === "brand") {
       return `${d.name}${d.description ? ` — ${d.description}` : ""}`;
     }
     return `Đơn #${d.id} • ${d.customerName} — ${Number(d.totalAmount || 0).toLocaleString("vi-VN")} đ`;
@@ -104,7 +109,7 @@ export default function AdminTrashPage() {
       <div className="card">
         <div className="toolbar">
           <div className="filter-bar">
-            {["ALL", "product", "category", "order"].map((t) => (
+            {["ALL", "product", "category", "brand", "order"].map((t) => (
               <button
                 key={t}
                 className={filterType === t ? "filter-btn active" : "filter-btn"}

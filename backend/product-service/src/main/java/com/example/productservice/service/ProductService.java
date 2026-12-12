@@ -2,9 +2,11 @@ package com.example.productservice.service;
 
 import com.example.productservice.dto.ProductRequest;
 import com.example.productservice.dto.ProductResponse;
+import com.example.productservice.entity.Brand;
 import com.example.productservice.entity.Category;
 import com.example.productservice.entity.Product;
 import com.example.productservice.exception.ResourceNotFoundException;
+import com.example.productservice.repository.BrandRepository;
 import com.example.productservice.repository.CategoryRepository;
 import com.example.productservice.repository.ProductRepository;
 import org.springframework.stereotype.Service;
@@ -16,10 +18,16 @@ public class ProductService {
 
     private final ProductRepository repository;
     private final CategoryRepository categoryRepository;
+    private final BrandRepository brandRepository;
 
-    public ProductService(ProductRepository repository, CategoryRepository categoryRepository) {
+    public ProductService(
+            ProductRepository repository,
+            CategoryRepository categoryRepository,
+            BrandRepository brandRepository
+    ) {
         this.repository = repository;
         this.categoryRepository = categoryRepository;
+        this.brandRepository = brandRepository;
     }
 
     private ProductResponse toResponse(Product product) {
@@ -30,7 +38,9 @@ public class ProductService {
                 product.getQuantity(),
                 product.getDescription(),
                 product.getCategory() != null ? product.getCategory().getId() : null,
-                product.getCategory() != null ? product.getCategory().getName() : null
+                product.getCategory() != null ? product.getCategory().getName() : null,
+                product.getBrand() != null ? product.getBrand().getId() : null,
+                product.getBrand() != null ? product.getBrand().getName() : null
         );
     }
 
@@ -52,6 +62,11 @@ public class ProductService {
             category = categoryRepository.findById(request.categoryId())
                     .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy danh mục: " + request.categoryId()));
         }
+        Brand brand = null;
+        if (request.brandId() != null) {
+            brand = brandRepository.findById(request.brandId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy thương hiệu: " + request.brandId()));
+        }
         Product product = new Product(
                 request.name(),
                 request.price(),
@@ -59,6 +74,7 @@ public class ProductService {
                 request.description(),
                 category
         );
+        product.setBrand(brand);
         return toResponse(repository.save(product));
     }
 
@@ -75,6 +91,13 @@ public class ProductService {
             existing.setCategory(category);
         } else {
             existing.setCategory(null);
+        }
+        if (request.brandId() != null) {
+            Brand brand = brandRepository.findById(request.brandId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy thương hiệu: " + request.brandId()));
+            existing.setBrand(brand);
+        } else {
+            existing.setBrand(null);
         }
         return toResponse(repository.save(existing));
     }

@@ -8,6 +8,7 @@ import CartPage from "../pages/client/CartPage";
 import OrderSuccessPage from "../pages/client/OrderSuccessPage";
 import DashboardPage from "../pages/admin/DashboardPage";
 import AdminCategoriesPage from "../pages/admin/AdminCategoriesPage";
+import AdminBrandsPage from "../pages/admin/AdminBrandsPage";
 import AdminProductsPage from "../pages/admin/AdminProductsPage";
 import AdminInventoryPage from "../pages/admin/AdminInventoryPage";
 import AdminOrdersPage from "../pages/admin/AdminOrdersPage";
@@ -42,6 +43,7 @@ export default function AppRoutes({ cart, setCart }) {
       <Route path="/admin" element={<AdminLayout />}>
         <Route index element={<DashboardPage />} />
         <Route path="categories" element={<AdminCategoriesPage />} />
+        <Route path="brands" element={<AdminBrandsPage />} />
         <Route path="products" element={<AdminProductsPage />} />
         <Route path="inventory" element={<AdminInventoryPage />} />
         <Route path="orders" element={<AdminOrdersPage />} />

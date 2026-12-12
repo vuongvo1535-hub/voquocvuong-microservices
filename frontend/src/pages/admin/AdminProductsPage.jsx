@@ -1,12 +1,21 @@
 import { useEffect, useState } from "react";
 import { productService } from "../../services/productService";
 import { categoryService } from "../../services/categoryService";
+import { brandService } from "../../services/brandService";
 import { trashService } from "../../services/trashService";
 
 export default function AdminProductsPage() {
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
-  const [form, setForm] = useState({ name: "", price: "", quantity: "", description: "", categoryId: "" });
+  const [brands, setBrands] = useState([]);
+  const [form, setForm] = useState({
+    name: "",
+    price: "",
+    quantity: "",
+    description: "",
+    categoryId: "",
+    brandId: "",
+  });
   const [editingId, setEditingId] = useState(null);
   const [errorMsg, setErrorMsg] = useState("");
 
@@ -15,9 +24,14 @@ export default function AdminProductsPage() {
   }, []);
 
   async function load() {
-    const [prods, cats] = await Promise.all([productService.getAll(), categoryService.getAll()]);
+    const [prods, cats, brs] = await Promise.all([
+      productService.getAll(),
+      categoryService.getAll(),
+      brandService.getAll().catch(() => []),
+    ]);
     setProducts(prods);
     setCategories(cats);
+    setBrands(brs);
   }
 
   async function handleSubmit(e) {
@@ -29,6 +43,7 @@ export default function AdminProductsPage() {
       quantity: form.quantity === "" ? null : Number(form.quantity),
       description: form.description,
       categoryId: form.categoryId ? Number(form.categoryId) : null,
+      brandId: form.brandId ? Number(form.brandId) : null,
     };
 
     try {
@@ -38,7 +53,7 @@ export default function AdminProductsPage() {
       } else {
         await productService.create(payload);
       }
-      setForm({ name: "", price: "", quantity: "", description: "", categoryId: "" });
+      setForm({ name: "", price: "", quantity: "", description: "", categoryId: "", brandId: "" });
       load();
     } catch (err) {
       const data = err.response?.data;
@@ -58,6 +73,7 @@ export default function AdminProductsPage() {
       quantity: p.quantity,
       description: p.description || "",
       categoryId: p.categoryId || "",
+      brandId: p.brandId || "",
     });
     setErrorMsg("");
   }
@@ -108,6 +124,15 @@ export default function AdminProductsPage() {
               <option key={c.id} value={c.id}>{c.name}</option>
             ))}
           </select>
+          <select
+            value={form.brandId}
+            onChange={(e) => setForm({ ...form, brandId: e.target.value })}
+          >
+            <option value="">-- Chọn thương hiệu --</option>
+            {brands.map((b) => (
+              <option key={b.id} value={b.id}>{b.name}</option>
+            ))}
+          </select>
           <input
             type="text"
             placeholder="Mô tả"
@@ -123,7 +148,7 @@ export default function AdminProductsPage() {
               className="btn btn-outline"
               onClick={() => {
                 setEditingId(null);
-                setForm({ name: "", price: "", quantity: "", description: "", categoryId: "" });
+                setForm({ name: "", price: "", quantity: "", description: "", categoryId: "", brandId: "" });
               }}
             >
               Hủy
@@ -138,6 +163,7 @@ export default function AdminProductsPage() {
                 <th>ID</th>
                 <th>Tên sản phẩm</th>
                 <th>Danh mục</th>
+                <th>Thương hiệu</th>
                 <th>Giá bán</th>
                 <th>Tồn kho</th>
                 <th>Thao tác</th>
@@ -149,6 +175,7 @@ export default function AdminProductsPage() {
                   <td>#{p.id}</td>
                   <td><strong>{p.name}</strong></td>
                   <td style={{ color: "var(--text-secondary)" }}>{p.categoryName || "—"}</td>
+                  <td><span className="badge badge-completed">{p.brandName || "Chưa gán"}</span></td>
                   <td><strong>{Number(p.price).toLocaleString("vi-VN")} đ</strong></td>
                   <td>
                     <span className={`product-stock ${p.quantity < 10 ? "low" : ""}`}>

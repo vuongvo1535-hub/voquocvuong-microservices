@@ -9,6 +9,7 @@ const MENU_GROUPS = [
     icon: "📦",
     items: [
       { to: "/admin/categories", icon: "🗂️", label: "Danh mục" },
+      { to: "/admin/brands", icon: "✨", label: "Thương hiệu" },
       { to: "/admin/products", icon: "🏷️", label: "Sản phẩm" },
       { to: "/admin/inventory", icon: "🏭", label: "Kho hàng" },
     ],

@@ -21,6 +21,11 @@ export default function ProductCard({ product, onAddToCart }) {
       </div>
       <div className="product-body">
         <div>
+          {product.brandName && (
+            <div style={{ fontSize: 11.5, fontWeight: 600, color: "var(--accent)", marginBottom: 2 }}>
+              {product.brandName}
+            </div>
+          )}
           <Link to={`/products/${product.id}`} className="product-title">
             {product.name}
           </Link>

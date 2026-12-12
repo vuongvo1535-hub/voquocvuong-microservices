@@ -26,6 +26,7 @@ export default function AdminInventoryPage() {
         quantity: (product.quantity ?? 0) + addQty,
         description: product.description,
         categoryId: product.categoryId,
+        brandId: product.brandId,
       });
       await load();
     } catch (err) {
