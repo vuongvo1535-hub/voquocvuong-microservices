@@ -1,9 +1,15 @@
-import { Link, useLocation } from "react-router-dom";
-import { getCurrentUser } from "../services/authService";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { getCurrentUser, logout } from "../services/authService";
 
 export default function Header({ cartCount = 0 }) {
   const location = useLocation();
+  const navigate = useNavigate();
   const currentUser = getCurrentUser();
+
+  function handleLogout() {
+    logout();
+    navigate("/login");
+  }
 
   return (
     <header className="header">
@@ -23,9 +29,27 @@ export default function Header({ cartCount = 0 }) {
             Giỏ hàng
             {cartCount > 0 && <span className="cart-pill">{cartCount}</span>}
           </Link>
-          <Link to="/admin" className="admin-link">
-            Quản trị ({currentUser.username})
-          </Link>
+
+          {currentUser?.role === "Admin" && (
+            <Link to="/admin" className="admin-link">
+              Quản trị
+            </Link>
+          )}
+
+          {currentUser ? (
+            <div className="header-user-actions">
+              <span className="user-chip" title={currentUser.fullName}>
+                👤 {currentUser.username}
+              </span>
+              <button type="button" className="btn btn-outline btn-sm" onClick={handleLogout}>
+                Đăng xuất
+              </button>
+            </div>
+          ) : (
+            <Link to="/login" className="admin-link">
+              Đăng nhập
+            </Link>
+          )}
         </nav>
       </div>
     </header>

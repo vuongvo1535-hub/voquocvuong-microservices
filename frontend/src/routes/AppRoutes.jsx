@@ -6,6 +6,7 @@ import ProductListPage from "../pages/client/ProductListPage";
 import ProductDetailPage from "../pages/client/ProductDetailPage";
 import CartPage from "../pages/client/CartPage";
 import OrderSuccessPage from "../pages/client/OrderSuccessPage";
+import LoginPage from "../pages/client/LoginPage";
 import DashboardPage from "../pages/admin/DashboardPage";
 import AdminCategoriesPage from "../pages/admin/AdminCategoriesPage";
 import AdminBrandsPage from "../pages/admin/AdminBrandsPage";
@@ -38,6 +39,7 @@ export default function AppRoutes({ cart, setCart }) {
         <Route path="/products/:id" element={<ProductDetailPage onAddToCart={handleAddToCart} />} />
         <Route path="/cart" element={<CartPage cart={cart} setCart={setCart} />} />
         <Route path="/order-success" element={<OrderSuccessPage />} />
+        <Route path="/login" element={<LoginPage />} />
       </Route>
 
       <Route path="/admin" element={<AdminLayout />}>

@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Link, Outlet, useLocation } from "react-router-dom";
-import { getCurrentUser } from "../services/authService";
+import { Link, Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { getCurrentUser, isAdmin, logout } from "../services/authService";
 
 const MENU_GROUPS = [
   {
@@ -37,12 +37,31 @@ const MENU_GROUPS = [
 
 export default function AdminLayout() {
   const location = useLocation();
+  const navigate = useNavigate();
   const currentUser = getCurrentUser();
   const [openGroups, setOpenGroups] = useState({
     catalog: true,
     sales: true,
     system: true,
   });
+
+  if (!isAdmin()) {
+    return (
+      <Navigate
+        to="/login"
+        replace
+        state={{
+          from: location.pathname,
+          reason: "Vui lòng đăng nhập bằng tài khoản Quản trị viên (admin / 123456) để vào trang Quản trị.",
+        }}
+      />
+    );
+  }
+
+  function handleLogout() {
+    logout();
+    navigate("/login");
+  }
 
   function toggleGroup(key) {
     setOpenGroups((prev) => ({ ...prev, [key]: !prev[key] }));
@@ -105,6 +124,9 @@ export default function AdminLayout() {
           <Link to="/">
             <span>←</span> Về trang Cửa hàng
           </Link>
+          <button type="button" className="admin-logout-btn" onClick={handleLogout}>
+            <span>🚪</span> Đăng xuất
+          </button>
         </nav>
       </aside>
       <main className="admin-main">
