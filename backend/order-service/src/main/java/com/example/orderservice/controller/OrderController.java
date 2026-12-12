@@ -44,6 +44,11 @@ public class OrderController {
         return service.updateStatus(id, body.get("status"));
     }
 
+    @PutMapping("/{id}/cancel")
+    public OrderResponse cancelOrder(@PathVariable Long id) {
+        return service.cancelOrder(id);
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         service.delete(id);

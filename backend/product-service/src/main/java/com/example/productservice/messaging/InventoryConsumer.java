@@ -42,4 +42,26 @@ public class InventoryConsumer {
             }, () -> System.err.println("InventoryConsumer - Không tìm thấy SP #" + item.productId()));
         }
     }
+
+    @RabbitListener(queues = RabbitMQConfig.INVENTORY_RESTORE_QUEUE)
+    @Transactional
+    public void handleOrderCancelled(OrderCreatedEvent event) {
+        if (event == null || event.items() == null || event.items().isEmpty()) {
+            return;
+        }
+        System.out.println("InventoryConsumer - Hoàn tồn kho cho đơn hàng đã hủy #" + event.orderId());
+        for (OrderItemEvent item : event.items()) {
+            if (item.productId() == null || item.quantity() == null || item.quantity() <= 0) {
+                continue;
+            }
+            productRepository.findById(item.productId()).ifPresent(product -> {
+                int currentQty = product.getQuantity() != null ? product.getQuantity() : 0;
+                int newQty = currentQty + item.quantity();
+                product.setQuantity(newQty);
+                productRepository.save(product);
+                System.out.println("InventoryConsumer - Đã hoàn tồn kho SP #" + product.getId()
+                        + ": " + currentQty + " -> " + newQty);
+            });
+        }
+    }
 }

@@ -1,0 +1,48 @@
+{
+  "info": {
+    "name": "VngCite Mart - Microservices Lab 05",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Product Service (8081) - Get Categories",
+      "request": { "method": "GET", "url": "http://localhost:8081/api/categories" }
+    },
+    {
+      "name": "Product Service (8081) - Get Products",
+      "request": { "method": "GET", "url": "http://localhost:8081/api/products" }
+    },
+    {
+      "name": "Product Service (8081) - Create Product",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Tra Xanh Khong Do\",\n  \"price\": 12000,\n  \"quantity\": 50,\n  \"description\": \"Chai 455ml\",\n  \"categoryId\": 1\n}"
+        },
+        "url": "http://localhost:8081/api/products"
+      }
+    },
+    {
+      "name": "Order Service (8082) - Get Product via RestClient",
+      "request": { "method": "GET", "url": "http://localhost:8082/api/orders/product/1" }
+    },
+    {
+      "name": "Order Service (8082) - Create Order (RestClient + RabbitMQ)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customerName\": \"Vo Quoc Vuong\",\n  \"customerEmail\": \"vuong@vngcite.vn\",\n  \"items\": [\n    { \"productId\": 1, \"quantity\": 2 }\n  ]\n}"
+        },
+        "url": "http://localhost:8082/api/orders"
+      }
+    },
+    {
+      "name": "Order Service (8082) - Cancel Order (RabbitMQ Restore Stock)",
+      "request": { "method": "PUT", "url": "http://localhost:8082/api/orders/1/cancel" }
+    }
+  ]
+}

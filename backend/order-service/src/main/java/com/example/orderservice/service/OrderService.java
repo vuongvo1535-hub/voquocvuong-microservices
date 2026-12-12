@@ -7,6 +7,8 @@ import com.example.orderservice.entity.OrderItem;
 import com.example.orderservice.exception.ResourceNotFoundException;
 import com.example.orderservice.messaging.OrderEventProducer;
 import com.example.orderservice.repository.OrderRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,6 +17,8 @@ import java.util.List;
 
 @Service
 public class OrderService {
+
+    private static final Logger log = LoggerFactory.getLogger(OrderService.class);
 
     private final OrderRepository repository;
     private final ProductClient productClient;
@@ -118,5 +122,28 @@ public class OrderService {
             throw new ResourceNotFoundException("Không tìm thấy đơn hàng: " + id);
         }
         repository.deleteById(id);
+    }
+
+    @Transactional
+    public OrderResponse cancelOrder(Long id) {
+        Order existing = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đơn hàng: " + id));
+        if ("COMPLETED".equalsIgnoreCase(existing.getStatus())) {
+            throw new IllegalStateException("Đơn hàng đã hoàn tất, không thể hủy!");
+        }
+        if ("CANCELLED".equalsIgnoreCase(existing.getStatus())) {
+            return toResponse(existing);
+        }
+        existing.setStatus("CANCELLED");
+        Order saved = repository.save(existing);
+
+        List<OrderItemRequest> restoreItems = existing.getItems().stream()
+                .map(i -> new OrderItemRequest(i.getProductId(), i.getQuantity()))
+                .toList();
+        if (!restoreItems.isEmpty()) {
+            orderEventProducer.sendOrderCancelledEvent(new OrderCreatedEvent(saved.getId(), restoreItems));
+        }
+        log.info("Đã hủy đơn hàng #{} và gửi yêu cầu hoàn tồn kho", id);
+        return toResponse(saved);
     }
 }

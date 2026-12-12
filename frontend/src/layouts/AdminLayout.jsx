@@ -1,11 +1,16 @@
 import { Link, Outlet, useLocation } from "react-router-dom";
+import { getCurrentUser } from "../services/authService";
 
 export default function AdminLayout() {
   const location = useLocation();
+  const currentUser = getCurrentUser();
   return (
     <div className="admin-wrapper">
       <aside className="admin-sidebar">
         <div className="admin-brand">🏪 VngCite Admin</div>
+        <div style={{ fontSize: "13px", color: "#cbd5e1", marginBottom: "16px" }}>
+          👤 {currentUser.fullName}
+        </div>
         <nav className="admin-nav">
           <Link to="/admin" className={location.pathname === "/admin" ? "active" : ""}>
             📊 Tổng quan

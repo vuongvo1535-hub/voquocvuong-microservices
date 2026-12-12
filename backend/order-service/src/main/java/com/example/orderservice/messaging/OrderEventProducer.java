@@ -22,4 +22,13 @@ public class OrderEventProducer {
         );
         System.out.println("OrderEventProducer - Đã gửi sự kiện tạo đơn hàng #" + event.orderId() + " vào RabbitMQ");
     }
+
+    public void sendOrderCancelledEvent(OrderCreatedEvent event) {
+        rabbitTemplate.convertAndSend(
+                RabbitMQConfig.ORDER_EXCHANGE,
+                RabbitMQConfig.ORDER_CANCELLED_ROUTING_KEY,
+                event
+        );
+        System.out.println("OrderEventProducer - Đã gửi sự kiện hủy đơn hàng #" + event.orderId() + " để hoàn tồn kho");
+    }
 }

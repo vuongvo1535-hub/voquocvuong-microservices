@@ -1,7 +1,9 @@
 import { Link, useLocation } from "react-router-dom";
+import { getCurrentUser } from "../services/authService";
 
 export default function Header({ cartCount = 0 }) {
   const location = useLocation();
+  const currentUser = getCurrentUser();
   return (
     <header className="header">
       <div className="header-inner">
@@ -19,7 +21,7 @@ export default function Header({ cartCount = 0 }) {
             🛒 Giỏ hàng ({cartCount})
           </Link>
           <Link to="/admin" className="admin-link">
-            Quản trị (Admin)
+            Quản trị ({currentUser.username})
           </Link>
         </nav>
       </div>

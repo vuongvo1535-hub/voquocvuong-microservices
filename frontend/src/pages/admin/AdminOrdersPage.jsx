@@ -18,8 +18,18 @@ export default function AdminOrdersPage() {
     load();
   }
 
+  async function handleCancel(id) {
+    if (!confirm(`Hủy đơn hàng #${id} và hoàn tồn kho?`)) return;
+    try {
+      await orderService.cancelOrder(id);
+      load();
+    } catch (err) {
+      alert(err.response?.data?.message || "Không thể hủy đơn hàng!");
+    }
+  }
+
   async function handleDelete(id) {
-    if (!confirm(`Hủy đơn hàng #${id}?`)) return;
+    if (!confirm(`Xóa đơn hàng #${id}?`)) return;
     await orderService.delete(id);
     load();
   }
@@ -51,12 +61,21 @@ export default function AdminOrdersPage() {
                 ))}
               </td>
               <td>
-                <button className="btn-sm btn-success" onClick={() => handleUpdateStatus(o.id, "COMPLETED")}>
-                  Hoàn tất
-                </button>{" "}
-                <button className="btn-sm btn-danger" onClick={() => handleDelete(o.id)}>
-                  Xóa
-                </button>
+                {o.status !== "COMPLETED" && o.status !== "CANCELLED" && (
+                  <>
+                    <button className="btn-sm btn-success" onClick={() => handleUpdateStatus(o.id, "COMPLETED")}>
+                      Hoàn tất
+                    </button>{" "}
+                    <button className="btn-sm btn-gray" onClick={() => handleCancel(o.id)}>
+                      Hủy đơn
+                    </button>{" "}
+                  </>
+                )}
+                {o.status !== "COMPLETED" && (
+                  <button className="btn-sm btn-danger" onClick={() => handleDelete(o.id)}>
+                    Xóa
+                  </button>
+                )}
               </td>
             </tr>
           ))}

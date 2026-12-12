@@ -18,6 +18,8 @@ public class RabbitMQConfig {
     public static final String ORDER_EXCHANGE = "order.exchange";
     public static final String INVENTORY_QUEUE = "inventory.queue";
     public static final String ORDER_CREATED_ROUTING_KEY = "order.created";
+    public static final String INVENTORY_RESTORE_QUEUE = "inventory.restore.queue";
+    public static final String ORDER_CANCELLED_ROUTING_KEY = "order.cancelled";
 
     @Bean
     public Queue emailQueue() {
@@ -37,6 +39,16 @@ public class RabbitMQConfig {
     @Bean
     public Binding inventoryBinding(Queue inventoryQueue, DirectExchange orderExchange) {
         return BindingBuilder.bind(inventoryQueue).to(orderExchange).with(ORDER_CREATED_ROUTING_KEY);
+    }
+
+    @Bean
+    public Queue inventoryRestoreQueue() {
+        return new Queue(INVENTORY_RESTORE_QUEUE, true);
+    }
+
+    @Bean
+    public Binding inventoryRestoreBinding(Queue inventoryRestoreQueue, DirectExchange orderExchange) {
+        return BindingBuilder.bind(inventoryRestoreQueue).to(orderExchange).with(ORDER_CANCELLED_ROUTING_KEY);
     }
 
     @Bean
