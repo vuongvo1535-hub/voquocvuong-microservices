@@ -1,48 +1,123 @@
 {
   "info": {
     "name": "VngCite Mart - Microservices Lab 05",
+    "description": "Bộ API kiểm thử đầy đủ cho Product Service (8081) và Order Service (8082) - Đề tài A: Cửa hàng Tiện lợi VngCite Mart (Võ Quốc Vương - 2124110116)",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
     {
-      "name": "Product Service (8081) - Get Categories",
-      "request": { "method": "GET", "url": "http://localhost:8081/api/categories" }
-    },
-    {
-      "name": "Product Service (8081) - Get Products",
-      "request": { "method": "GET", "url": "http://localhost:8081/api/products" }
-    },
-    {
-      "name": "Product Service (8081) - Create Product",
-      "request": {
-        "method": "POST",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"name\": \"Tra Xanh Khong Do\",\n  \"price\": 12000,\n  \"quantity\": 50,\n  \"description\": \"Chai 455ml\",\n  \"categoryId\": 1\n}"
+      "name": "1. Product Service (Port 8081)",
+      "item": [
+        {
+          "name": "GET Danh sách Danh mục",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:8081/api/categories"
+          }
         },
-        "url": "http://localhost:8081/api/products"
-      }
-    },
-    {
-      "name": "Order Service (8082) - Get Product via RestClient",
-      "request": { "method": "GET", "url": "http://localhost:8082/api/orders/product/1" }
-    },
-    {
-      "name": "Order Service (8082) - Create Order (RestClient + RabbitMQ)",
-      "request": {
-        "method": "POST",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"customerName\": \"Vo Quoc Vuong\",\n  \"customerEmail\": \"vuong@vngcite.vn\",\n  \"items\": [\n    { \"productId\": 1, \"quantity\": 2 }\n  ]\n}"
+        {
+          "name": "GET Danh sách Thương hiệu (Brands)",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:8081/api/brands"
+          }
         },
-        "url": "http://localhost:8082/api/orders"
-      }
+        {
+          "name": "POST Tạo Thương hiệu mới",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Tan Hiep Phat\",\n  \"description\": \"Thương hiệu trà giải khát đóng chai\"\n}"
+            },
+            "url": "http://localhost:8081/api/brands"
+          }
+        },
+        {
+          "name": "GET Danh sách Sản phẩm",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:8081/api/products"
+          }
+        },
+        {
+          "name": "GET Chi tiết Sản phẩm & Sản phẩm liên quan",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:8081/api/products/2/detail"
+          }
+        },
+        {
+          "name": "GET Sản phẩm liên quan (limit=4)",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:8081/api/products/2/related?limit=4"
+          }
+        },
+        {
+          "name": "POST Tạo Sản phẩm mới (có Danh mục & Thương hiệu)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Tra Xanh Khong Do 455ml\",\n  \"price\": 12000,\n  \"quantity\": 50,\n  \"description\": \"Trà xanh giải nhiệt chai 455ml\",\n  \"categoryId\": 1,\n  \"brandId\": 2\n}"
+            },
+            "url": "http://localhost:8081/api/products"
+          }
+        },
+        {
+          "name": "POST Kiểm thử Validation (Giá âm - Expect 400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"\",\n  \"price\": -5000,\n  \"quantity\": -1\n}"
+            },
+            "url": "http://localhost:8081/api/products"
+          }
+        }
+      ]
     },
     {
-      "name": "Order Service (8082) - Cancel Order (RabbitMQ Restore Stock)",
-      "request": { "method": "PUT", "url": "http://localhost:8082/api/orders/1/cancel" }
+      "name": "2. Order Service (Port 8082)",
+      "item": [
+        {
+          "name": "GET Danh sách Đơn hàng",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:8082/api/orders"
+          }
+        },
+        {
+          "name": "GET Sản phẩm qua RestClient (Order -> Product)",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:8082/api/orders/product/2"
+          }
+        },
+        {
+          "name": "POST Tạo Đơn hàng (RestClient + RabbitMQ Trừ kho)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerName\": \"Vo Quoc Vuong\",\n  \"customerEmail\": \"vuong@vngcite.vn\",\n  \"items\": [\n    { \"productId\": 2, \"quantity\": 2 }\n  ]\n}"
+            },
+            "url": "http://localhost:8082/api/orders"
+          }
+        },
+        {
+          "name": "PUT Hủy Đơn hàng (RabbitMQ Hoàn kho)",
+          "request": {
+            "method": "PUT",
+            "url": "http://localhost:8082/api/orders/1/cancel"
+          }
+        }
+      ]
     }
   ]
 }
