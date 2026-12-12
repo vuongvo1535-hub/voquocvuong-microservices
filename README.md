@@ -1,24 +1,76 @@
 # VngCite Mart – Hệ thống Quản lý Bán hàng Cửa hàng Tiện lợi (Microservices)
 
-## 1. Thông tin sinh viên & Đề tài
-- **Sinh viên:** Võ Quốc Vương – MSSV: `2124110116`
-- **Đề tài:** Đề tài A – Quản lý bán hàng (Cửa hàng Tiện lợi VngCite Mart)
+> Đồ án môn **Lập trình Web 3 – Spring Boot & Microservices** (Giai đoạn 1 – Lab 05).
 
-## 2. Danh sách Microservices, Port & Database
-| Thành phần | Công nghệ | Port | Database |
-| :--- | :--- | :---: | :--- |
-| **Product Service** | Spring Boot 4.2 + Spring Data JPA | `8081` | `product_db` (MySQL) |
-| **Order Service** | Spring Boot 4.2 + RestClient + RabbitMQ | `8082` | `order_db` (MySQL) |
-| **Frontend Web** | ReactJS (Vite) + Axios + React Router | `5173` | - |
-| **Message Broker** | RabbitMQ Server | `5672` / `15672` | - |
+---
+
+## 1. Thông tin sinh viên & Đề tài
+- **Sinh viên thực hiện:** Võ Quốc Vương
+- **MSSV:** `2124110116`
+- **Đề tài:** Đề tài A – Hệ thống Quản lý Bán hàng Cửa hàng Tiện lợi **VngCite (VngCite Mart)**
+- **GitHub:** https://github.com/vuongvo1535-hub/voquocvuong-microservices
+
+---
+
+## 2. Kiến trúc hệ thống & Danh sách Microservices
+
+![Sơ đồ kiến trúc Microservices VngCite Mart](./docs/kien-truc-microservices.png)
+
+| Thành phần | Công nghệ | Port | Database | Vai trò chính |
+| :--- | :--- | :---: | :--- | :--- |
+| **Frontend Web** | ReactJS (Vite) + Axios + React Router | `5173` | `localStorage` | Giao diện Client & Admin, Mock Auth (`authService.js`) |
+| **Product Service** | Spring Boot 4.2 + Spring Data JPA | `8081` | `product_db` (MySQL) | Quản lý Danh mục, Thương hiệu, Sản phẩm, SP liên quan & tồn kho |
+| **Order Service** | Spring Boot 4.2 + RestClient + AMQP | `8082` | `order_db` (MySQL) | Quản lý Đơn hàng, Chi tiết đơn, gọi RestClient & gửi sự kiện RabbitMQ |
+| **RabbitMQ Broker** | RabbitMQ 4.4 (AMQP) | `5672` / `15672` | — | Xử lý bất đồng bộ: `email.queue`, `inventory.queue`, `inventory.restore.queue` |
+
+---
 
 ## 3. Công nghệ sử dụng
-- **Backend:** Java 21, Spring Boot 4.2, Spring Data JPA, Jakarta Validation, RestClient, Spring AMQP (RabbitMQ), SLF4J Logging.
-- **Frontend:** ReactJS, Vite, Axios, React Router DOM, Mock Authentication (`authService.js`).
-- **Database:** MySQL (XAMPP – tách riêng 2 database `product_db` và `order_db`).
+- **Backend:** Java 21, Spring Boot 4.2.0, Spring Data JPA, Jakarta Validation, Spring `RestClient`, Spring AMQP (RabbitMQ), Jackson 3, SLF4J / Logback.
+- **Frontend:** ReactJS, Vite, Axios, React Router DOM, CSS hiện đại (Responsive Client & Admin).
+- **Database:** MySQL (XAMPP – áp dụng mô hình *Database per Service*: `product_db` và `order_db` độc lập).
+
+---
 
 ## 4. Các chức năng & Quy trình nghiệp vụ đã hoàn thành
-- **CRUD đầy đủ:** Danh mục (`categories`), Sản phẩm (`products`), Đơn hàng (`orders` & `order_items`) với DTO, Validation và `GlobalExceptionHandler`.
-- **Quy trình 1 – Đặt hàng (RestClient + RabbitMQ):** Client đặt hàng ➔ Order Service gọi `RestClient` sang Product Service lấy giá & thông tin ➔ Lưu đơn hàng ➔ Gửi sự kiện `order.created` qua RabbitMQ ➔ Product Service tự động trừ tồn kho.
-- **Quy trình 2 – Hủy đơn hàng (RabbitMQ):** Admin hủy đơn (`PUT /api/orders/{id}/cancel`, chặn hủy nếu đã `COMPLETED`) ➔ Gửi sự kiện `order.cancelled` qua RabbitMQ ➔ Product Service hoàn lại tồn kho.
-- **Tài liệu & Kiểm thử:** `VoQuocVuong_MS_V2.docx`, `VoQuocVuong_2124110116.xlsx`, `postman/VngCite_Mart_Postman_Collection.json`.
+
+### 4.1. Phân hệ Khách hàng (Client)
+- **Trang chủ & Kệ hàng:** Hiển thị sản phẩm kèm thương hiệu, tìm kiếm theo từ khóa và lọc theo danh mục.
+- **Chi tiết sản phẩm & Sản phẩm liên quan:** Layout 2 cột hiện đại gọi `GET /api/products/{id}/detail` hiển thị thông số, tồn kho, bộ chọn số lượng và lưới 4 sản phẩm liên quan (ưu tiên cùng danh mục / cùng thương hiệu).
+- **Giỏ hàng & Đặt hàng:** Thêm/cập nhật/xóa giỏ hàng, nhập thông tin nhận hàng và tạo đơn hàng trực tiếp.
+
+### 4.2. Phân hệ Quản trị (Admin)
+- **Tổng quan (Dashboard):** Thống kê doanh thu, đơn hàng, tồn kho thấp, biểu đồ trạng thái và đơn mới nhất.
+- **Quản lý Hàng hóa:** CRUD **Danh mục** (`categories`), **Thương hiệu** (`brands`), **Sản phẩm** (`products` + popup Chi tiết & SP liên quan) và **Kho hàng** (nhập kho nhanh `+10`, `+50`, tùy chỉnh).
+- **Quản lý Kinh doanh:** **Đơn hàng** (xác nhận, hoàn thành, hủy đơn), **Khách hàng**, **Báo cáo doanh thu**.
+- **Hệ thống & Tiện ích:** **Thùng rác** (khôi phục/xóa vĩnh viễn Danh mục, Thương hiệu, Sản phẩm), giám sát trạng thái Microservices & RabbitMQ.
+
+### 4.3. Hai quy trình nghiệp vụ chính (Kết hợp RestClient & RabbitMQ)
+1. **Quy trình Đặt hàng (`POST /api/orders`):**
+   - Client đặt hàng ➔ **Order Service** dùng `RestClient` gọi **Product Service** (`GET /api/products/{id}`) kiểm tra tồn kho & lấy giá thực tế ➔ Lưu đơn hàng (`PENDING`) vào `order_db` ➔ Phát sự kiện `order.created` lên RabbitMQ (`order.exchange`) ➔ `EmailConsumer` xử lý `email.queue` và `InventoryConsumer` (Product Service) nhận `inventory.queue` tự động **trừ tồn kho**.
+2. **Quy trình Hủy đơn hàng (`PUT /api/orders/{id}/cancel`):**
+   - Admin hủy đơn ➔ **Order Service** kiểm tra trạng thái (chặn hủy nếu đã `COMPLETED`) ➔ Cập nhật `CANCELLED` ➔ Phát sự kiện `order.cancelled` lên RabbitMQ ➔ `InventoryConsumer` nhận `inventory.restore.queue` tự động **hoàn lại tồn kho**.
+
+---
+
+## 5. Hướng dẫn chạy nhanh (Local)
+1. Khởi động **MySQL (XAMPP)** và nạp 2 file SQL trong thư mục [`database/`](./database/).
+2. Khởi động **RabbitMQ Server** (mặc định cổng `5672`, giao diện quản trị `http://localhost:15672`).
+3. Chạy các dịch vụ:
+   ```powershell
+   # Product Service (Port 8081)
+   cd backend/product-service; .\mvnw.cmd spring-boot:run
+
+   # Order Service (Port 8082)
+   cd backend/order-service; .\mvnw.cmd spring-boot:run
+
+   # Frontend ReactJS (Port 5173)
+   cd frontend; npm.cmd install; npm.cmd run dev
+   ```
+
+---
+
+## 6. Tài liệu đồ án & Kiểm thử
+- **Tài liệu Phân tích & Thiết kế (V2):** [`VoQuocVuong_MS_V2.docx`](./VoQuocVuong_MS_V2.docx)
+- **Bảng tự kiểm thử (3 Sheet: CRUD, Technical, Business):** [`VoQuocVuong_2124110116.xlsx`](./VoQuocVuong_2124110116.xlsx)
+- **Postman Collection:** [`postman/VngCite_Mart_Postman_Collection.json`](./postman/VngCite_Mart_Postman_Collection.json)
