@@ -68,87 +68,103 @@ export default function AdminProductsPage() {
   }
 
   return (
-    <div className="card">
-      <h2>📦 Quản lý Sản phẩm (Product Service)</h2>
-      {errorMsg && <div className="error-banner">{errorMsg}</div>}
-      <form onSubmit={handleSubmit} className="admin-form">
-        <input
-          type="text"
-          placeholder="Tên sản phẩm *"
-          value={form.name}
-          onChange={(e) => setForm({ ...form, name: e.target.value })}
-        />
-        <input
-          type="number"
-          placeholder="Giá bán *"
-          value={form.price}
-          onChange={(e) => setForm({ ...form, price: e.target.value })}
-        />
-        <input
-          type="number"
-          placeholder="Số lượng *"
-          value={form.quantity}
-          onChange={(e) => setForm({ ...form, quantity: e.target.value })}
-        />
-        <select
-          value={form.categoryId}
-          onChange={(e) => setForm({ ...form, categoryId: e.target.value })}
-        >
-          <option value="">-- Chọn danh mục --</option>
-          {categories.map((c) => (
-            <option key={c.id} value={c.id}>{c.name}</option>
-          ))}
-        </select>
-        <input
-          type="text"
-          placeholder="Mô tả"
-          value={form.description}
-          onChange={(e) => setForm({ ...form, description: e.target.value })}
-        />
-        <button type="submit" className="btn-primary">
-          {editingId ? "Cập nhật" : "+ Thêm sản phẩm"}
-        </button>
-        {editingId && (
-          <button
-            type="button"
-            className="btn-gray"
-            onClick={() => {
-              setEditingId(null);
-              setForm({ name: "", price: "", quantity: "", description: "", categoryId: "" });
-            }}
-          >
-            Hủy
-          </button>
-        )}
-      </form>
+    <div>
+      <div className="page-header">
+        <div>
+          <h2>Quản lý Sản phẩm</h2>
+          <p className="page-subtitle">Product Service • {products.length} sản phẩm trên kệ</p>
+        </div>
+      </div>
 
-      <table className="admin-table">
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>Tên sản phẩm</th>
-            <th>Danh mục</th>
-            <th>Giá bán</th>
-            <th>Tồn kho</th>
-            <th>Thao tác</th>
-          </tr>
-        </thead>
-        <tbody>
-          {products.map((p) => (
-            <tr key={p.id}>
-              <td>#{p.id}</td>
-              <td><b>{p.name}</b></td>
-              <td>{p.categoryName || "-"}</td>
-              <td className="product-price">{Number(p.price).toLocaleString("vi-VN")} đ</td>
-              <td>{p.quantity}</td>
-              <td>
-                <button className="btn-sm btn-gray" onClick={() => handleEdit(p)}>Sửa</button>{" "}
-                <button className="btn-sm btn-danger" onClick={() => handleDelete(p.id)}>Xóa</button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <div className="card">
+        {errorMsg && <div className="error-banner">{errorMsg}</div>}
+        <form onSubmit={handleSubmit} className="admin-form">
+          <input
+            type="text"
+            placeholder="Tên sản phẩm *"
+            value={form.name}
+            onChange={(e) => setForm({ ...form, name: e.target.value })}
+          />
+          <input
+            type="number"
+            placeholder="Giá bán *"
+            value={form.price}
+            onChange={(e) => setForm({ ...form, price: e.target.value })}
+          />
+          <input
+            type="number"
+            placeholder="Tồn kho *"
+            value={form.quantity}
+            onChange={(e) => setForm({ ...form, quantity: e.target.value })}
+          />
+          <select
+            value={form.categoryId}
+            onChange={(e) => setForm({ ...form, categoryId: e.target.value })}
+          >
+            <option value="">-- Chọn danh mục --</option>
+            {categories.map((c) => (
+              <option key={c.id} value={c.id}>{c.name}</option>
+            ))}
+          </select>
+          <input
+            type="text"
+            placeholder="Mô tả"
+            value={form.description}
+            onChange={(e) => setForm({ ...form, description: e.target.value })}
+          />
+          <button type="submit" className="btn btn-primary">
+            {editingId ? "Cập nhật" : "+ Thêm sản phẩm"}
+          </button>
+          {editingId && (
+            <button
+              type="button"
+              className="btn btn-outline"
+              onClick={() => {
+                setEditingId(null);
+                setForm({ name: "", price: "", quantity: "", description: "", categoryId: "" });
+              }}
+            >
+              Hủy
+            </button>
+          )}
+        </form>
+
+        <div className="table-wrap">
+          <table className="admin-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Tên sản phẩm</th>
+                <th>Danh mục</th>
+                <th>Giá bán</th>
+                <th>Tồn kho</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody>
+              {products.map((p) => (
+                <tr key={p.id}>
+                  <td>#{p.id}</td>
+                  <td><strong>{p.name}</strong></td>
+                  <td style={{ color: "var(--text-secondary)" }}>{p.categoryName || "—"}</td>
+                  <td><strong>{Number(p.price).toLocaleString("vi-VN")} đ</strong></td>
+                  <td>
+                    <span className={`product-stock ${p.quantity < 10 ? "low" : ""}`}>
+                      ● {p.quantity}
+                    </span>
+                  </td>
+                  <td>
+                    <div className="actions-cell">
+                      <button className="btn btn-ghost btn-sm" onClick={() => handleEdit(p)}>Sửa</button>
+                      <button className="btn btn-danger btn-sm" onClick={() => handleDelete(p.id)}>Xóa</button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
   );
 }

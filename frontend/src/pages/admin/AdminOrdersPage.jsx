@@ -35,52 +35,78 @@ export default function AdminOrdersPage() {
   }
 
   return (
-    <div className="card">
-      <h2>🛒 Quản lý Đơn hàng (Order Service)</h2>
-      <table className="admin-table">
-        <thead>
-          <tr>
-            <th>Mã đơn</th>
-            <th>Khách hàng</th>
-            <th>Tổng tiền</th>
-            <th>Trạng thái</th>
-            <th>Chi tiết món</th>
-            <th>Thao tác</th>
-          </tr>
-        </thead>
-        <tbody>
-          {orders.map((o) => (
-            <tr key={o.id}>
-              <td>#{o.id}</td>
-              <td><b>{o.customerName}</b><br /><small>{o.customerEmail}</small></td>
-              <td className="product-price">{Number(o.totalAmount).toLocaleString("vi-VN")} đ</td>
-              <td><span className={`badge badge-${o.status?.toLowerCase()}`}>{o.status}</span></td>
-              <td>
-                {o.items?.map((i) => (
-                  <div key={i.id}>{i.productName} (x{i.quantity})</div>
-                ))}
-              </td>
-              <td>
-                {o.status !== "COMPLETED" && o.status !== "CANCELLED" && (
-                  <>
-                    <button className="btn-sm btn-success" onClick={() => handleUpdateStatus(o.id, "COMPLETED")}>
-                      Hoàn tất
-                    </button>{" "}
-                    <button className="btn-sm btn-gray" onClick={() => handleCancel(o.id)}>
-                      Hủy đơn
-                    </button>{" "}
-                  </>
-                )}
-                {o.status !== "COMPLETED" && (
-                  <button className="btn-sm btn-danger" onClick={() => handleDelete(o.id)}>
-                    Xóa
-                  </button>
-                )}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+    <div>
+      <div className="page-header">
+        <div>
+          <h2>Quản lý Đơn hàng</h2>
+          <p className="page-subtitle">Order Service • {orders.length} đơn hàng</p>
+        </div>
+      </div>
+
+      <div className="card" style={{ padding: 0, overflow: "hidden" }}>
+        <div className="table-wrap" style={{ border: "none" }}>
+          <table className="admin-table">
+            <thead>
+              <tr>
+                <th>Mã đơn</th>
+                <th>Khách hàng</th>
+                <th>Tổng tiền</th>
+                <th>Trạng thái</th>
+                <th>Chi tiết món</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody>
+              {orders.map((o) => (
+                <tr key={o.id}>
+                  <td><strong>#{o.id}</strong></td>
+                  <td>
+                    <strong>{o.customerName}</strong>
+                    <div style={{ fontSize: 12, color: "var(--text-muted)" }}>{o.customerEmail}</div>
+                  </td>
+                  <td><strong>{Number(o.totalAmount).toLocaleString("vi-VN")} đ</strong></td>
+                  <td>
+                    <span className={`badge badge-${o.status?.toLowerCase()}`}>{o.status}</span>
+                  </td>
+                  <td style={{ color: "var(--text-secondary)", fontSize: 13 }}>
+                    {o.items?.map((i) => (
+                      <div key={i.id}>{i.productName} × {i.quantity}</div>
+                    ))}
+                  </td>
+                  <td>
+                    <div className="actions-cell">
+                      {o.status !== "COMPLETED" && o.status !== "CANCELLED" && (
+                        <>
+                          <button
+                            className="btn btn-emerald btn-sm"
+                            onClick={() => handleUpdateStatus(o.id, "COMPLETED")}
+                          >
+                            Hoàn tất
+                          </button>
+                          <button
+                            className="btn btn-ghost btn-sm"
+                            onClick={() => handleCancel(o.id)}
+                          >
+                            Hủy đơn
+                          </button>
+                        </>
+                      )}
+                      {o.status !== "COMPLETED" && (
+                        <button
+                          className="btn btn-danger btn-sm"
+                          onClick={() => handleDelete(o.id)}
+                        >
+                          Xóa
+                        </button>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
   );
 }

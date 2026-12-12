@@ -6,20 +6,41 @@ export default function OrderSuccessPage() {
 
   return (
     <div className="card success-card">
-      <h2>🎉 Đặt hàng thành công tại VngCite Mart!</h2>
+      <div className="success-icon">✓</div>
+      <h2 style={{ margin: "0 0 6px" }}>Đặt hàng thành công!</h2>
+      <p className="page-subtitle">Cảm ơn bạn đã mua sắm tại VngCite Mart.</p>
       {order ? (
         <div className="order-summary">
-          <p><strong>Mã đơn hàng:</strong> #{order.id}</p>
-          <p><strong>Khách hàng:</strong> {order.customerName}</p>
-          <p><strong>Trạng thái:</strong> {order.status}</p>
-          <p><strong>Tổng tiền:</strong> <span className="product-price">{Number(order.totalAmount).toLocaleString("vi-VN")} đ</span></p>
+          <p>
+            <span>Mã đơn hàng</span>
+            <strong>#{order.id}</strong>
+          </p>
+          <p>
+            <span>Khách hàng</span>
+            <strong>{order.customerName}</strong>
+          </p>
+          <p>
+            <span>Trạng thái</span>
+            <span className="badge badge-pending">{order.status}</span>
+          </p>
+          <p>
+            <span>Tổng thanh toán</span>
+            <strong className="product-price">
+              {Number(order.totalAmount).toLocaleString("vi-VN")} đ
+            </strong>
+          </p>
         </div>
       ) : (
-        <p>Đơn hàng của bạn đã được ghi nhận vào hệ thống.</p>
+        <p style={{ margin: "20px 0" }}>Đơn hàng của bạn đã được ghi nhận vào hệ thống.</p>
       )}
-      <Link to="/products" className="btn-hero">
-        Tiếp tục mua sắm
-      </Link>
+      <div className="hero-actions">
+        <Link to="/products" className="btn btn-primary">
+          Tiếp tục mua sắm
+        </Link>
+        <Link to="/admin/orders" className="btn btn-outline">
+          Xem đơn trong Admin
+        </Link>
+      </div>
     </div>
   );
 }

@@ -10,6 +10,7 @@ export default function ProductListPage({ cart, setCart }) {
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [selectedCat, setSelectedCat] = useState(null);
+  const [keyword, setKeyword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const navigate = useNavigate();
@@ -26,7 +27,8 @@ export default function ProductListPage({ cart, setCart }) {
       ]);
       setProducts(prodData);
       setCategories(catData);
-    } catch (err) {
+      setError("");
+    } catch {
       setError("Không thể tải dữ liệu từ Product Service (Port 8081).");
     }
   }
@@ -83,52 +85,76 @@ export default function ProductListPage({ cart, setCart }) {
     }
   }
 
-  const filteredProducts = selectedCat
-    ? products.filter((p) => p.categoryId === selectedCat)
-    : products;
+  const filteredProducts = products.filter((p) => {
+    const matchCat = selectedCat ? p.categoryId === selectedCat : true;
+    const matchKeyword = keyword.trim()
+      ? p.name.toLowerCase().includes(keyword.trim().toLowerCase())
+      : true;
+    return matchCat && matchKeyword;
+  });
 
   return (
-    <div className="shop-layout">
-      <div className="shop-products">
-        <h2>Danh sách sản phẩm VngCite</h2>
-        {error && <div className="error-banner">{error}</div>}
-        <div className="filter-bar">
-          <button
-            className={selectedCat === null ? "filter-btn active" : "filter-btn"}
-            onClick={() => setSelectedCat(null)}
-          >
-            Tất cả
-          </button>
-          {categories.map((c) => (
-            <button
-              key={c.id}
-              className={selectedCat === c.id ? "filter-btn active" : "filter-btn"}
-              onClick={() => setSelectedCat(c.id)}
-            >
-              {c.name}
-            </button>
-          ))}
-        </div>
-
-        <div className="product-grid">
-          {filteredProducts.map((product) => (
-            <ProductCard
-              key={product.id}
-              product={product}
-              onAddToCart={handleAddToCart}
-            />
-          ))}
+    <div>
+      <div className="page-header">
+        <div>
+          <h2>Kệ hàng VngCite Mart</h2>
+          <p className="page-subtitle">
+            Hiển thị {filteredProducts.length} / {products.length} mặt hàng có sẵn
+          </p>
         </div>
       </div>
 
-      <div className="shop-cart">
-        <Cart
-          items={cart}
-          onUpdateQty={handleUpdateQty}
-          onRemove={handleRemove}
-          onCheckout={handleCreateOrder}
-          loading={loading}
-        />
+      {error && <div className="error-banner">{error}</div>}
+
+      <div className="shop-layout">
+        <div className="shop-products">
+          <div className="toolbar">
+            <div className="filter-bar">
+              <button
+                className={selectedCat === null ? "filter-btn active" : "filter-btn"}
+                onClick={() => setSelectedCat(null)}
+              >
+                Tất cả
+              </button>
+              {categories.map((c) => (
+                <button
+                  key={c.id}
+                  className={selectedCat === c.id ? "filter-btn active" : "filter-btn"}
+                  onClick={() => setSelectedCat(c.id)}
+                >
+                  {c.name}
+                </button>
+              ))}
+            </div>
+            <input
+              type="text"
+              className="search-input"
+              placeholder="Tìm kiếm sản phẩm..."
+              value={keyword}
+              onChange={(e) => setKeyword(e.target.value)}
+            />
+          </div>
+
+          <div className="product-grid">
+            {filteredProducts.map((product) => (
+              <ProductCard
+                key={product.id}
+                product={product}
+                onAddToCart={handleAddToCart}
+              />
+            ))}
+          </div>
+        </div>
+
+        <div className="shop-cart">
+          <Cart
+            items={cart}
+            onUpdateQty={handleUpdateQty}
+            onRemove={handleRemove}
+            onCheckout={handleCreateOrder}
+            loading={loading}
+          />
+        </div>
       </div>
     </div>
   );

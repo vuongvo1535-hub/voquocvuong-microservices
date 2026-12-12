@@ -4,11 +4,13 @@ import { getCurrentUser } from "../services/authService";
 export default function Header({ cartCount = 0 }) {
   const location = useLocation();
   const currentUser = getCurrentUser();
+
   return (
     <header className="header">
       <div className="header-inner">
         <Link to="/" className="brand">
-          🏪 VngCite Mart
+          <span className="brand-mark">V</span>
+          <span>VngCite Mart</span>
         </Link>
         <nav className="nav-links">
           <Link to="/" className={location.pathname === "/" ? "active" : ""}>
@@ -18,7 +20,8 @@ export default function Header({ cartCount = 0 }) {
             Sản phẩm
           </Link>
           <Link to="/cart" className={location.pathname === "/cart" ? "active" : ""}>
-            🛒 Giỏ hàng ({cartCount})
+            Giỏ hàng
+            {cartCount > 0 && <span className="cart-pill">{cartCount}</span>}
           </Link>
           <Link to="/admin" className="admin-link">
             Quản trị ({currentUser.username})

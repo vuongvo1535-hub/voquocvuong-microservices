@@ -58,63 +58,75 @@ export default function AdminCategoriesPage() {
   }
 
   return (
-    <div className="card">
-      <h2>🗂️ Quản lý Danh mục (Product Service)</h2>
-      {errorMsg && <div className="error-banner">{errorMsg}</div>}
-      <form onSubmit={handleSubmit} className="admin-form">
-        <input
-          type="text"
-          placeholder="Tên danh mục *"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-        />
-        <input
-          type="text"
-          placeholder="Mô tả"
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-        />
-        <button type="submit" className="btn-primary">
-          {editingId ? "Cập nhật" : "+ Thêm danh mục"}
-        </button>
-        {editingId && (
-          <button
-            type="button"
-            className="btn-gray"
-            onClick={() => {
-              setEditingId(null);
-              setName("");
-              setDescription("");
-            }}
-          >
-            Hủy
-          </button>
-        )}
-      </form>
+    <div>
+      <div className="page-header">
+        <div>
+          <h2>Quản lý Danh mục</h2>
+          <p className="page-subtitle">Product Service • {categories.length} danh mục</p>
+        </div>
+      </div>
 
-      <table className="admin-table">
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>Tên danh mục</th>
-            <th>Mô tả</th>
-            <th>Thao tác</th>
-          </tr>
-        </thead>
-        <tbody>
-          {categories.map((c) => (
-            <tr key={c.id}>
-              <td>#{c.id}</td>
-              <td><b>{c.name}</b></td>
-              <td>{c.description}</td>
-              <td>
-                <button className="btn-sm btn-gray" onClick={() => handleEdit(c)}>Sửa</button>{" "}
-                <button className="btn-sm btn-danger" onClick={() => handleDelete(c.id)}>Xóa</button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <div className="card">
+        {errorMsg && <div className="error-banner">{errorMsg}</div>}
+        <form onSubmit={handleSubmit} className="admin-form">
+          <input
+            type="text"
+            placeholder="Tên danh mục *"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
+          <input
+            type="text"
+            placeholder="Mô tả ngành hàng"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+          />
+          <button type="submit" className="btn btn-primary">
+            {editingId ? "Cập nhật" : "+ Thêm danh mục"}
+          </button>
+          {editingId && (
+            <button
+              type="button"
+              className="btn btn-outline"
+              onClick={() => {
+                setEditingId(null);
+                setName("");
+                setDescription("");
+              }}
+            >
+              Hủy
+            </button>
+          )}
+        </form>
+
+        <div className="table-wrap">
+          <table className="admin-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Tên danh mục</th>
+                <th>Mô tả</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody>
+              {categories.map((c) => (
+                <tr key={c.id}>
+                  <td>#{c.id}</td>
+                  <td><strong>{c.name}</strong></td>
+                  <td style={{ color: "var(--text-secondary)" }}>{c.description}</td>
+                  <td>
+                    <div className="actions-cell">
+                      <button className="btn btn-ghost btn-sm" onClick={() => handleEdit(c)}>Sửa</button>
+                      <button className="btn btn-danger btn-sm" onClick={() => handleDelete(c.id)}>Xóa</button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
   );
 }
