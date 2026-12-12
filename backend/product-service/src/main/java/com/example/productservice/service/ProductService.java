@@ -1,5 +1,6 @@
 package com.example.productservice.service;
 
+import com.example.productservice.dto.ProductDetailResponse;
 import com.example.productservice.dto.ProductRequest;
 import com.example.productservice.dto.ProductResponse;
 import com.example.productservice.entity.Brand;
@@ -11,7 +12,9 @@ import com.example.productservice.repository.CategoryRepository;
 import com.example.productservice.repository.ProductRepository;
 import org.springframework.stereotype.Service;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class ProductService {
@@ -54,6 +57,42 @@ public class ProductService {
         Product product = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy sản phẩm: " + id));
         return toResponse(product);
+    }
+
+    public List<ProductResponse> getRelatedProducts(Long id, int limit) {
+        Product product = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy sản phẩm: " + id));
+
+        Map<Long, Product> relatedMap = new LinkedHashMap<>();
+
+        if (product.getCategory() != null) {
+            for (Product p : repository.findByCategoryIdAndIdNot(product.getCategory().getId(), id)) {
+                relatedMap.putIfAbsent(p.getId(), p);
+            }
+        }
+        if (product.getBrand() != null) {
+            for (Product p : repository.findByBrandIdAndIdNot(product.getBrand().getId(), id)) {
+                relatedMap.putIfAbsent(p.getId(), p);
+            }
+        }
+        if (relatedMap.size() < limit) {
+            for (Product p : repository.findByIdNot(id)) {
+                relatedMap.putIfAbsent(p.getId(), p);
+                if (relatedMap.size() >= limit) break;
+            }
+        }
+
+        return relatedMap.values().stream()
+                .limit(limit)
+                .map(this::toResponse)
+                .toList();
+    }
+
+    public ProductDetailResponse getDetailById(Long id) {
+        Product product = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy sản phẩm: " + id));
+        List<ProductResponse> related = getRelatedProducts(id, 4);
+        return new ProductDetailResponse(toResponse(product), related);
     }
 
     public ProductResponse create(ProductRequest request) {

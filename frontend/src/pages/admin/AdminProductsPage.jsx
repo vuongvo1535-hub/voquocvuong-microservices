@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { productService } from "../../services/productService";
 import { categoryService } from "../../services/categoryService";
 import { brandService } from "../../services/brandService";
@@ -18,6 +19,8 @@ export default function AdminProductsPage() {
   });
   const [editingId, setEditingId] = useState(null);
   const [errorMsg, setErrorMsg] = useState("");
+  const [detailData, setDetailData] = useState(null);
+  const [loadingDetail, setLoadingDetail] = useState(false);
 
   useEffect(() => {
     load();
@@ -83,6 +86,18 @@ export default function AdminProductsPage() {
     await productService.delete(p.id);
     trashService.add("product", p);
     load();
+  }
+
+  async function handleViewDetail(id) {
+    setLoadingDetail(true);
+    try {
+      const data = await productService.getDetail(id);
+      setDetailData(data);
+    } catch (err) {
+      setErrorMsg(err.response?.data?.message || "Không thể tải chi tiết sản phẩm!");
+    } finally {
+      setLoadingDetail(false);
+    }
   }
 
   return (
@@ -184,6 +199,9 @@ export default function AdminProductsPage() {
                   </td>
                   <td>
                     <div className="actions-cell">
+                      <button className="btn btn-outline btn-sm" onClick={() => handleViewDetail(p.id)}>
+                        Chi tiết
+                      </button>
                       <button className="btn btn-ghost btn-sm" onClick={() => handleEdit(p)}>Sửa</button>
                       <button className="btn btn-danger btn-sm" onClick={() => handleDelete(p)}>Xóa</button>
                     </div>
@@ -194,6 +212,92 @@ export default function AdminProductsPage() {
           </table>
         </div>
       </div>
+
+      {(loadingDetail || detailData) && (
+        <div className="modal-backdrop" onClick={() => setDetailData(null)}>
+          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+            {loadingDetail ? (
+              <p style={{ textAlign: "center", padding: 24 }}>Đang tải chi tiết sản phẩm...</p>
+            ) : (
+              <>
+                <div className="modal-header">
+                  <div>
+                    <span className="detail-brand-tag" style={{ marginBottom: 6, display: "inline-block" }}>
+                      {detailData.product.brandName || "Chưa gán thương hiệu"}
+                    </span>
+                    <h3 style={{ margin: 0 }}>{detailData.product.name}</h3>
+                  </div>
+                  <button className="btn btn-ghost btn-sm" onClick={() => setDetailData(null)}>✕</button>
+                </div>
+
+                <div className="detail-specs-grid" style={{ marginTop: 16 }}>
+                  <div className="spec-item">
+                    <span className="spec-label">Mã SP</span>
+                    <span className="spec-val">#{detailData.product.id}</span>
+                  </div>
+                  <div className="spec-item">
+                    <span className="spec-label">Danh mục</span>
+                    <span className="spec-val">{detailData.product.categoryName || "—"}</span>
+                  </div>
+                  <div className="spec-item">
+                    <span className="spec-label">Giá bán</span>
+                    <span className="spec-val" style={{ color: "var(--accent)" }}>
+                      {Number(detailData.product.price).toLocaleString("vi-VN")} đ
+                    </span>
+                  </div>
+                  <div className="spec-item">
+                    <span className="spec-label">Tồn kho</span>
+                    <span className="spec-val">{detailData.product.quantity}</span>
+                  </div>
+                </div>
+
+                <div className="detail-description" style={{ marginTop: 14 }}>
+                  <h3>Mô tả</h3>
+                  <p>{detailData.product.description || "Không có mô tả."}</p>
+                </div>
+
+                <div style={{ marginTop: 18 }}>
+                  <h4 style={{ margin: "0 0 10px", fontSize: 14 }}>
+                    Sản phẩm liên quan ({detailData.relatedProducts?.length || 0})
+                  </h4>
+                  <div className="admin-related-list">
+                    {(detailData.relatedProducts || []).map((rel) => (
+                      <div
+                        key={rel.id}
+                        className="admin-related-item"
+                        onClick={() => handleViewDetail(rel.id)}
+                      >
+                        <div>
+                          <strong>{rel.name}</strong>
+                          <div style={{ fontSize: 12, color: "var(--text-secondary)" }}>
+                            {rel.categoryName || "—"} • {rel.brandName || "—"}
+                          </div>
+                        </div>
+                        <span style={{ fontWeight: 700, color: "var(--accent)", whiteSpace: "nowrap" }}>
+                          {Number(rel.price).toLocaleString("vi-VN")} đ
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="modal-footer">
+                  <Link
+                    to={`/products/${detailData.product.id}`}
+                    className="btn btn-outline btn-sm"
+                    onClick={() => setDetailData(null)}
+                  >
+                    Mở trang khách hàng ↗
+                  </Link>
+                  <button className="btn btn-primary btn-sm" onClick={() => setDetailData(null)}>
+                    Đóng
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

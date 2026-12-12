@@ -9,6 +9,16 @@ export const productService = {
     const response = await productApi.get(`/products/${id}`);
     return response.data;
   },
+  getDetail: async (id) => {
+    const response = await productApi.get(`/products/${id}/detail`);
+    return response.data;
+  },
+  getRelated: async (id, limit = 4) => {
+    const response = await productApi.get(`/products/${id}/related`, {
+      params: { limit },
+    });
+    return response.data;
+  },
   create: async (data) => {
     const response = await productApi.post("/products", data);
     return response.data;

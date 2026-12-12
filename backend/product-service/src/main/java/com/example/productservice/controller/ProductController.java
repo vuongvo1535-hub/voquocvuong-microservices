@@ -1,5 +1,6 @@
 package com.example.productservice.controller;
 
+import com.example.productservice.dto.ProductDetailResponse;
 import com.example.productservice.dto.ProductRequest;
 import com.example.productservice.dto.ProductResponse;
 import com.example.productservice.service.ProductService;
@@ -28,6 +29,19 @@ public class ProductController {
     @GetMapping("/{id}")
     public ProductResponse getById(@PathVariable Long id) {
         return service.getById(id);
+    }
+
+    @GetMapping("/{id}/detail")
+    public ProductDetailResponse getDetail(@PathVariable Long id) {
+        return service.getDetailById(id);
+    }
+
+    @GetMapping("/{id}/related")
+    public List<ProductResponse> getRelated(
+            @PathVariable Long id,
+            @RequestParam(defaultValue = "4") int limit
+    ) {
+        return service.getRelatedProducts(id, limit);
     }
 
     @PostMapping
