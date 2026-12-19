@@ -21,14 +21,14 @@ public class InventoryConsumer {
     @Transactional
     public void handleOrderCreated(OrderCreatedEvent event) {
         if (event == null || event.items() == null || event.items().isEmpty()) {
-            System.err.println("InventoryConsumer - Message không hợp lệ!");
+            System.err.println("InventoryConsumer - Message khong hop le!");
             return;
         }
 
-        System.out.println("InventoryConsumer - Nhận yêu cầu trừ tồn kho cho đơn hàng #" + event.orderId());
+        System.out.println("InventoryConsumer - Nhan yeu cau tru ton kho cho don hang #" + event.orderId());
         for (OrderItemEvent item : event.items()) {
             if (item.productId() == null || item.quantity() == null || item.quantity() <= 0) {
-                System.err.println("InventoryConsumer - Dữ liệu sản phẩm không hợp lệ: " + item);
+                System.err.println("InventoryConsumer - Du lieu san pham khong hop le: " + item);
                 continue;
             }
             productRepository.findById(item.productId()).ifPresentOrElse(product -> {
@@ -36,9 +36,9 @@ public class InventoryConsumer {
                 int newQty = Math.max(0, currentQty - item.quantity());
                 product.setQuantity(newQty);
                 productRepository.save(product);
-                System.out.println("InventoryConsumer - Đã cập nhật tồn kho SP #" + product.getId()
+                System.out.println("InventoryConsumer - Da cap nhat ton kho SP #" + product.getId()
                         + " (" + product.getName() + "): " + currentQty + " -> " + newQty);
-            }, () -> System.err.println("InventoryConsumer - Không tìm thấy SP #" + item.productId()));
+            }, () -> System.err.println("InventoryConsumer - Khong tim thay SP #" + item.productId()));
         }
     }
 
@@ -48,7 +48,7 @@ public class InventoryConsumer {
         if (event == null || event.items() == null || event.items().isEmpty()) {
             return;
         }
-        System.out.println("InventoryConsumer - Hoàn tồn kho cho đơn hàng đã hủy #" + event.orderId());
+        System.out.println("InventoryConsumer - Hoan ton kho cho don hang da huy #" + event.orderId());
         for (OrderItemEvent item : event.items()) {
             if (item.productId() == null || item.quantity() == null || item.quantity() <= 0) {
                 continue;
@@ -58,7 +58,7 @@ public class InventoryConsumer {
                 int newQty = currentQty + item.quantity();
                 product.setQuantity(newQty);
                 productRepository.save(product);
-                System.out.println("InventoryConsumer - Đã hoàn tồn kho SP #" + product.getId()
+                System.out.println("InventoryConsumer - Da hoan ton kho SP #" + product.getId()
                         + ": " + currentQty + " -> " + newQty);
             });
         }

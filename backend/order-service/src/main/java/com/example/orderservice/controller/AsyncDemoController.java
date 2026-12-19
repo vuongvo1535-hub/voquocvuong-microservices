@@ -16,17 +16,17 @@ public class AsyncDemoController {
 
     @PostMapping("/order")
     public String createOrder(@RequestBody(required = false) EmailMessage emailRequest) throws InterruptedException {
-        System.out.println("Bắt đầu đặt hàng");
+        System.out.println("[Order-Service] Bat dau xu ly don hang demo...");
         System.out.println("Request Thread: " + Thread.currentThread().getName());
-        Thread.sleep(1000); // Mô phỏng xử lý đơn hàng
-        System.out.println("Lưu đơn hàng thành công");
+        Thread.sleep(1000); // Mo phong xu ly don hang
+        System.out.println("[Order-Service] Luu don hang thanh cong");
 
         EmailMessage message = emailRequest != null
                 ? emailRequest
-                : new EmailMessage("khachhang@vngcite.vn", "Xác nhận đơn hàng VngCite", "Đặt hàng thành công!");
+                : new EmailMessage("khachhang@vngcite.vn", "Xac nhan don hang VngCite", "Dat hang thanh cong!");
 
         emailProducer.sendMessage(message);
-        System.out.println("Trả Response cho Client");
+        System.out.println("[Order-Service] Tra Response cho Client ngay lap tuc");
         return "Đặt hàng thành công";
     }
 }

@@ -20,7 +20,7 @@ public class OrderEventProducer {
                 RabbitMQConfig.ORDER_CREATED_ROUTING_KEY,
                 event
         );
-        System.out.println("OrderEventProducer - Đã gửi sự kiện tạo đơn hàng #" + event.orderId() + " vào RabbitMQ");
+        System.out.println("OrderEventProducer - Da gui su kien tao don hang #" + event.orderId() + " vao RabbitMQ");
     }
 
     public void sendOrderCancelledEvent(OrderCreatedEvent event) {
@@ -29,6 +29,6 @@ public class OrderEventProducer {
                 RabbitMQConfig.ORDER_CANCELLED_ROUTING_KEY,
                 event
         );
-        System.out.println("OrderEventProducer - Đã gửi sự kiện hủy đơn hàng #" + event.orderId() + " để hoàn tồn kho");
+        System.out.println("OrderEventProducer - Da gui su kien huy don hang #" + event.orderId() + " de hoan ton kho");
     }
 }

@@ -16,6 +16,6 @@ public class EmailProducer {
 
     public void sendMessage(EmailMessage message) {
         rabbitTemplate.convertAndSend(RabbitMQConfig.EMAIL_QUEUE, message);
-        System.out.println("Producer - Đã gửi EmailMessage JSON: " + message);
+        System.out.println("Producer - Da gui EmailMessage JSON: " + message);
     }
 }

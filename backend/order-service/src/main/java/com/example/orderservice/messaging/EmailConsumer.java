@@ -17,7 +17,7 @@ public class EmailConsumer {
 
     @RabbitListener(queues = RabbitMQConfig.EMAIL_QUEUE)
     public void receiveMessage(EmailMessage message) throws InterruptedException {
-        System.out.println("Consumer - Nhận EmailMessage JSON: " + message);
+        System.out.println("Consumer - Nhan EmailMessage JSON: " + message);
         System.out.println("Consumer Thread: " + Thread.currentThread().getName());
         emailService.sendEmail();
     }

@@ -13,7 +13,7 @@ export default function AdminSystemPage() {
   const [emailForm, setEmailForm] = useState({
     to: "vuong@vngcite.vn",
     subject: "Test RabbitMQ Email Queue",
-    body: "Kiểm thử gửi message bất đồng bộ từ trang Admin",
+    body: "Kiem thu gui message bat dong bo tu trang Admin",
   });
   const [mqResult, setMqResult] = useState("");
 
