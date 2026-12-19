@@ -3,7 +3,6 @@ package com.example.productservice.messaging;
 import com.example.productservice.config.RabbitMQConfig;
 import com.example.productservice.dto.OrderCreatedEvent;
 import com.example.productservice.dto.OrderItemEvent;
-import com.example.productservice.entity.Product;
 import com.example.productservice.repository.ProductRepository;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.stereotype.Component;

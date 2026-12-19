@@ -7,7 +7,8 @@ export default function AdminSystemPage() {
     product: { status: "CHECKING", ms: 0 },
     order: { status: "CHECKING", ms: 0 },
   });
-  const [testProdId, setTestProdId] = useState("1");
+  const [testProdId, setTestProdId] = useState("2");
+  const [products, setProducts] = useState([]);
   const [restResult, setRestResult] = useState("");
   const [emailForm, setEmailForm] = useState({
     to: "vuong@vngcite.vn",
@@ -24,16 +25,22 @@ export default function AdminSystemPage() {
     const check = async (fn) => {
       const start = performance.now();
       try {
-        await fn();
-        return { status: "ONLINE", ms: Math.round(performance.now() - start) };
+        const data = await fn();
+        return { status: "ONLINE", ms: Math.round(performance.now() - start), data };
       } catch {
-        return { status: "OFFLINE", ms: 0 };
+        return { status: "OFFLINE", ms: 0, data: null };
       }
     };
     const [prod, ord] = await Promise.all([
       check(() => productService.getAll()),
       check(() => orderService.getAll()),
     ]);
+    if (Array.isArray(prod.data) && prod.data.length > 0) {
+      setProducts(prod.data);
+      setTestProdId((prev) =>
+        prod.data.some((p) => String(p.id) === String(prev)) ? prev : String(prod.data[0].id)
+      );
+    }
     setHealth({ product: prod, order: ord });
   }
 
@@ -99,13 +106,26 @@ export default function AdminSystemPage() {
             Gọi <code>GET /api/orders/product/{testProdId}</code> (8082 ➔ 8081)
           </p>
           <form onSubmit={handleTestRestClient} className="admin-form">
-            <input
-              type="number"
-              min="1"
-              value={testProdId}
-              onChange={(e) => setTestProdId(e.target.value)}
-              placeholder="ID sản phẩm"
-            />
+            {products.length > 0 ? (
+              <select
+                value={testProdId}
+                onChange={(e) => setTestProdId(e.target.value)}
+              >
+                {products.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    #{p.id} – {p.name}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <input
+                type="number"
+                min="1"
+                value={testProdId}
+                onChange={(e) => setTestProdId(e.target.value)}
+                placeholder="ID sản phẩm"
+              />
+            )}
             <button type="submit" className="btn btn-primary">Gửi Request</button>
           </form>
           {restResult && <pre className="code-output">{restResult}</pre>}
