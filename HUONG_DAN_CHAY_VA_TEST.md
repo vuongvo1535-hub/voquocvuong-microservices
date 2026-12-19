@@ -11,7 +11,12 @@
 ### Bước 1: Bật dịch vụ nền (MySQL & RabbitMQ)
 1. **MySQL (XAMPP):** Mở **XAMPP Control Panel** ➔ bấm **Start** ở dòng **MySQL** (cổng `3306`, hiện nền xanh lá là xong).
    - *(Nếu chạy trên máy mới chưa có DB, mở `http://localhost/phpmyadmin` rồi Import 2 file trong thư mục `database/`: `product_db.sql` và `order_db.sql`.)*
-2. **RabbitMQ Server:** Chạy nền cùng Windows. Mở trình duyệt vào `http://localhost:15672` (tài khoản `guest` / `guest`) để xác nhận đang hoạt động.
+2. **RabbitMQ Server:** Chạy lệnh sau trong PowerShell (quyền Administrator) để bật dịch vụ RabbitMQ:
+   ```powershell
+   Start-Service RabbitMQ
+   Get-Service RabbitMQ
+   ```
+   *(Trạng thái hiện `Running` là được; kiểm tra giao diện tại `http://localhost:15672` với tài khoản `guest` / `guest`.)*
 
 ### Bước 2: Mở 3 cửa sổ Terminal (PowerShell) để chạy 3 thành phần
 *(Trong VS Code nhấn `` Ctrl + ` `` để mở Terminal, bấm dấu `+` góc phải để mở thêm 2 tab)*
@@ -19,14 +24,14 @@
 - **Terminal 1 – Product Service (Port `8081`):**
   ```powershell
   cd D:\voquocvuong-microservices\backend\product-service
-  .\mvnw.cmd spring-boot:run
+  .\mvnw.cmd -o spring-boot:run
   ```
   > Chờ hiện `Started ProductServiceApplication`
 
 - **Terminal 2 – Order Service (Port `8082`):**
   ```powershell
   cd D:\voquocvuong-microservices\backend\order-service
-  .\mvnw.cmd spring-boot:run
+  .\mvnw.cmd -o spring-boot:run
   ```
   > Chờ hiện `Started OrderServiceApplication`
 

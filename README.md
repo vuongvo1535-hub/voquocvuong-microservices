@@ -54,15 +54,20 @@
 ---
 
 ## 5. Hướng dẫn chạy nhanh (Local)
-1. Khởi động **MySQL (XAMPP)** và nạp 2 file SQL trong thư mục [`database/`](./database/).
-2. Khởi động **RabbitMQ Server** (mặc định cổng `5672`, giao diện quản trị `http://localhost:15672`).
-3. Chạy các dịch vụ:
+1. Khởi động **MySQL (XAMPP)** (mở XAMPP Control Panel ➔ bấm **Start** ở MySQL, cổng `3306`) và nạp 2 file SQL trong thư mục [`database/`](./database/).
+2. Khởi động **RabbitMQ Server** (chạy PowerShell với quyền Administrator):
+   ```powershell
+   # Bật dịch vụ RabbitMQ (AMQP :5672, Management UI :15672 - guest / guest)
+   Start-Service RabbitMQ
+   Get-Service RabbitMQ
+   ```
+3. Chạy các dịch vụ (mở 3 cửa sổ Terminal riêng biệt, thêm `-o` để chạy offline nhanh hơn):
    ```powershell
    # Product Service (Port 8081)
-   cd backend/product-service; .\mvnw.cmd spring-boot:run
+   cd backend/product-service; .\mvnw.cmd -o spring-boot:run
 
    # Order Service (Port 8082)
-   cd backend/order-service; .\mvnw.cmd spring-boot:run
+   cd backend/order-service; .\mvnw.cmd -o spring-boot:run
 
    # Frontend ReactJS (Port 5173)
    cd frontend; npm.cmd install; npm.cmd run dev
